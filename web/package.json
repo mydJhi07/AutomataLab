@@ -10,12 +10,12 @@
     "verify": "npm run lint && npm run format:check && npm test && npm run test:unit && npm run typecheck",
     "build": "tsc --noEmit && vite build && node scripts/build-art.mjs",
     "preview": "vite preview",
-    "test": "node --test scripts/foundation.test.mjs scripts/grammar-links.test.mjs scripts/machines.test.mjs",
+    "test": "node --test scripts/foundation.test.mjs",
     "test:browser": "node scripts/browser-suite.mjs",
     "test:quality": "node scripts/browser-suite.mjs quality",
     "lint": "eslint src",
     "format:check": "prettier --check src scripts vite.config.ts eslint.config.mjs",
-    "test:unit": "vitest run scripts/persistence.test.ts"
+    "test:unit": "vitest run scripts/engines.test.ts scripts/app.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

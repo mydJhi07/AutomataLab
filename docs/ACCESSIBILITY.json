@@ -1,46 +1,162 @@
 [
   {
     "route": "",
+    "theme": "light",
     "violations": []
   },
   {
     "route": "learn",
+    "theme": "light",
     "violations": []
   },
   {
-    "route": "learn/foundation/1",
+    "route": "learn/understand",
+    "theme": "light",
     "violations": []
   },
   {
-    "route": "lab/tm",
+    "route": "learn/compare",
+    "theme": "light",
+    "violations": []
+  },
+  {
+    "route": "learn/derive",
+    "theme": "light",
+    "violations": []
+  },
+  {
+    "route": "learn/recognize",
+    "theme": "light",
+    "violations": []
+  },
+  {
+    "route": "lab",
+    "theme": "light",
+    "violations": []
+  },
+  {
+    "route": "lab/analyzer",
+    "theme": "light",
     "violations": []
   },
   {
     "route": "lab/derive",
+    "theme": "light",
     "violations": []
   },
   {
-    "route": "lab/tsp",
+    "route": "lab/lba",
+    "theme": "light",
     "violations": []
   },
   {
-    "route": "practice/csg",
+    "route": "lab/membership",
+    "theme": "light",
+    "violations": []
+  },
+  {
+    "route": "practice/derive",
+    "theme": "light",
     "violations": []
   },
   {
     "route": "map",
+    "theme": "light",
     "violations": []
   },
   {
     "route": "resources",
+    "theme": "light",
     "violations": []
   },
   {
     "route": "videos",
+    "theme": "light",
     "violations": []
   },
   {
     "route": "about",
+    "theme": "light",
+    "violations": []
+  },
+  {
+    "route": "",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "learn",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "learn/understand",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "learn/compare",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "learn/derive",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "learn/recognize",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "lab",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "lab/analyzer",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "lab/derive",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "lab/lba",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "lab/membership",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "practice/derive",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "map",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "resources",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "videos",
+    "theme": "dark",
+    "violations": []
+  },
+  {
+    "route": "about",
+    "theme": "dark",
     "violations": []
   }
 ]

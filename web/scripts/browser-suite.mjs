@@ -12,17 +12,12 @@ try {
   const scripts =
     process.argv.length > 2
       ? process.argv.slice(2)
-      : ['home.browser', 'reader.browser', 'labs.browser', 'curriculum.browser', 'english.browser'];
+      : ['home.browser', 'reader.browser', 'labs.browser', 'practice.browser'];
   for (const name of scripts) {
     if (
-      ![
-        'home.browser',
-        'reader.browser',
-        'labs.browser',
-        'curriculum.browser',
-        'english.browser',
-        'quality',
-      ].includes(name)
+      !['home.browser', 'reader.browser', 'labs.browser', 'practice.browser', 'quality'].includes(
+        name,
+      )
     )
       throw Error('Unknown suite ' + name);
     const child = spawn(process.execPath, ['scripts/' + name + '.mjs'], {

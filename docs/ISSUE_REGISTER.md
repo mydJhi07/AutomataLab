@@ -2,10 +2,11 @@
 
 | Prioritas | Temuan | Kriteria penutupan |
 |---|---|---|
-| P1 | Audit bahasa seluruh status dan pesan kesalahan simulator masih terbuka. Alur Inggris 80 soal, pencocokan, urutan derivasi dan delapan rute telah lulus Playwright | Periksa seluruh cabang simulator dalam dua bahasa |
-| P1 | Audit akademis rinci dan visual setiap modul belum terdokumentasi sepenuhnya | Lengkapi telaah definisi, soal, formula, contoh dan bukti visual per rute |
-| P2 | Pengujian teknologi bantu manual belum lengkap | Periksa pembaca layar, fullscreen, navigasi keyboard dan cetak aktual |
-| P2 | Direktori kerja belum memiliki metadata Git | Pemilik menentukan asal repository untuk tahapan rilis |
-| P3 | URL pemilik dan pilihan lisensi belum ditetapkan | Isi konfigurasi jika tersedia, dan catat keputusan lisensi pemilik |
+| P1 | Push dan deploy belum disetujui pemilik | Pemilik memberi instruksi eksplisit; CI hijau; URL Pages diuji (refresh hash, aset, lab) |
+| P2 | Telaah akademis manusia dan telaah bahasa Inggris belum dilakukan | Catatan telaah dosen/penutur di ACADEMIC_VALIDATION.md |
+| P2 | Uji pembaca layar dan perangkat fisik belum dilakukan | NVDA/VoiceOver pada beranda, satu bab, LBA, kuis |
+| P3 | URL video, timestamp, portofolio, repository, presenter belum ada | Pemilik mengisi `web/src/config/site.ts`; tes konfigurasi diperbarui |
+| P3 | Lighthouse: TBT ≈ 210 ms, Max Potential FID 370–400 ms, unused JS ≈ 33 KiB | Opsional: memecah chunk utama lebih lanjut |
+| P3 | Class lama di `editorial.css` yang tidak lagi dipakai | Opsional: pemangkasan dengan pemeriksaan visual |
 
-Temuan advisory tinggi Vite 7.0.4 ditutup secara lokal dengan Vite 7.3.8, audit dependency bersih serta pengujian build.
+Ditutup pada transformasi ini: semua temuan P1 lama tentang modul UG/TM/CC (cakupan dihapus), audit bahasa simulator (empat lab bilingual dan diuji), audit visual per rute (VISUAL_VALIDATION.md), metadata Git (repo ada di branch `refactor/csg-only`).

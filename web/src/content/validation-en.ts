@@ -1,3 +1,4 @@
+// English versions of the engines' Indonesian validation messages.
 const messages: Record<string, string> = {
   'Gunakan maksimal 64 simbol tunggal. ε dicadangkan untuk string kosong.':
     'Use at most 64 individual symbols. ε denotes the empty string.',
@@ -6,6 +7,7 @@ const messages: Record<string, string> = {
   'Simbol awal harus terdaftar sebagai nonterminal.': 'Declare the start symbol as a nonterminal.',
   'Masukkan aturan produksi sepanjang 1–4096 karakter.':
     'Enter between 1 and 4096 characters of productions.',
+  'Gunakan paling banyak 128 produksi.': 'Use at most 128 productions.',
   'Gunakan satu panah per baris.': 'Use one arrow per line.',
   'Sisi kiri harus berisi simbol terdaftar dan minimal satu nonterminal.':
     'Use declared symbols and at least one nonterminal on the left.',
@@ -15,6 +17,8 @@ const messages: Record<string, string> = {
   'Kemunculan aturan tidak cocok.': 'The selected occurrence does not match this rule.',
   'Batas bentuk sentensial 256 simbol tercapai.':
     'The 256-symbol sentential form limit was reached.',
+  'Target hanya boleh memuat simbol terminal.': 'The target may only contain terminal symbols.',
+  'Panjang target maksimal 24 simbol.': 'The target may be at most 24 symbols long.',
   'Batas editor: 64 unit input, 1024 karakter state dan 16384 karakter transisi.':
     'Editor limits are 64 input units, 1024 characters of states and 16384 characters of transitions.',
   'Deklarasi mengandung duplikat.': 'The declaration contains duplicates.',
@@ -22,14 +26,8 @@ const messages: Record<string, string> = {
   'Periksa alfabet input, alfabet pita dan simbol kosong □.':
     'Check the input alphabet, tape alphabet and blank symbol □.',
   'Input memuat simbol di luar alfabet.': 'The input contains a symbol outside its alphabet.',
-  'Gunakan 2–8 titik dengan koordinat antara −10000 dan 10000.':
-    'Use 2–8 points with coordinates between −10000 and 10000.',
-  'Gunakan maksimal 16 bilangan bulat, nilai absolut maksimal satu juta.':
-    'Use at most 16 integers with absolute values of at most one million.',
-  'Indeks sertifikat tidak sah.': 'Invalid certificate index.',
-  'Warna di luar domain.': 'Color outside the permitted range.',
-  'Sisi graf tidak sah.': 'Invalid graph edge.',
-  'Pilih ukuran input 1–30.': 'Choose an input size from 1 through 30.',
+  'Penanda ujung ⊢ dan ⊣ harus berada di alfabet pita, bukan alfabet input.':
+    'The end markers ⊢ and ⊣ must be tape symbols, not input symbols.',
 };
 export function englishError(message: string): string {
   const line = /^Baris (\d+): (.+)$/.exec(message);
@@ -41,6 +39,10 @@ export function englishError(message: string): string {
       .replace(
         /^Transisi deterministik ganda pada baris /,
         'Duplicate deterministic transition on line ',
+      )
+      .replace(
+        /^Transisi pada baris (\d+) menimpa penanda ujung atau keluar batas\.$/,
+        'The transition on line $1 overwrites an end marker or leaves the tape.',
       )
   );
 }

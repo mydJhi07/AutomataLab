@@ -1,187 +1,157 @@
 import { useTranslation } from '../config/language';
-import { StudyProgress } from './StudyProgress';
-import { ChapterFormula } from './ChapterFormula';
-import { chapterNotes } from '../content/english-notes';
-import { lessons } from '../content/lessons';
-import { useState } from 'react';
-import { chapters } from '../content/chapters';
-import { ChapterCards, preview } from './Home';
+import { chapters, sectionCount } from '../content/curriculum';
+import { progressActions, useProgress } from '../state/progress';
+import { href } from '../routes';
+import { ChapterArt } from './art/ChapterArt';
+import { T } from './Rich';
 
-const progressKey = 'automatalab.chapter-overviews.v1';
-function loadProgress(): string[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(progressKey) ?? '[]');
-    return Array.isArray(value)
-      ? chapters.filter((c) => value.includes(c.id)).map((c) => c.id)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-export function Learn({ id }: { id?: string }) {
+export function Learn() {
   const tr = useTranslation();
-  const [read, setRead] = useState(loadProgress);
-  const original = chapters.find((c) => c.id === id);
-  const chapter = original && {
-    ...original,
-    ...Object.fromEntries(
-      Object.entries(chapterNotes[original.id]!).map(([key, en]) => [
-        key,
-        tr(original[key as keyof typeof original] as string, en),
-      ]),
-    ),
-  };
-  if (!id)
-    return (
-      <>
-        <header className="pagehead">
-          <div className="eyebrow">01 / Learning modules</div>
-          <h1>The field guide.</h1>
-          <p>
-            {tr(
-              'Mulai dari alfabet dan string, lalu pelajari grammar, mesin, dan kompleksitas.',
-              'Start with alphabets and strings, then explore grammars, machines and complexity.',
-            )}
-          </p>
-        </header>
-        <section style={{ marginBottom: 24 }}>
-          <a className="card row between" href="#/learn/foundation">
-            <div>
-              <span className="micro">00 / Prerequisite</span>
-              <h3>Foundations of Formal Language</h3>
-              <p>
-                {tr(
-                  'Alphabet, string, grammar, production rule, dan automata.',
-                  'Alphabets, strings, grammars, production rules and automata.',
-                )}
-              </p>
-            </div>
-            <span className="arrow">↗</span>
-          </a>
-        </section>
-        <ChapterCards />
-        <StudyProgress />
-      </>
-    );
-  if (!chapter)
-    return (
-      <section className="pagehead">
-        <h1>{tr('Modul tidak ditemukan', 'Module not found')}</h1>
-        <a className="btn" href="#/learn">
-          {tr('Kembali ke daftar modul', 'Back to the modules')}
-        </a>
-      </section>
-    );
-  const index = chapters.findIndex((c) => c.id === id);
-  function toggleRead() {
-    const next = read.includes(id!) ? read.filter((key) => key !== id) : [...read, id!];
-    setRead(next);
-    try {
-      localStorage.setItem(progressKey, JSON.stringify(next));
-    } catch {
-      /* Session-only progress. */
-    }
-  }
+  const progress = useProgress();
+  const bookmarks = progress.saved
+    .map((key) => {
+      const [c, s] = key.split('/');
+      const chapter = chapters.find((x) => x.id === c);
+      const section = chapter?.sections.find((x) => x.id === s);
+      return chapter && section ? { key, chapter, section } : null;
+    })
+    .filter((x) => x !== null);
+  const nextUp = chapters
+    .flatMap((c) => c.sections.map((s) => ({ c, s })))
+    .find(({ c, s }) => !progress.read.includes(c.id + '/' + s.id));
   return (
     <>
       <header className="pagehead">
-        <div className="eyebrow">Learn / Chapter {chapter.n}</div>
-        <h1>{chapter.title}</h1>
-        <p>{chapter.desc}</p>
+        <h1>{tr('Empat bab. Satu grammar.', 'Four chapters. One grammar.')}</h1>
+        <p>
+          {tr(
+            'Setiap bab menjawab satu pertanyaan tentang Context-Sensitive Grammar: apa itu, bagaimana dibandingkan, bagaimana aturan bekerja, dan mesin apa yang mengenalinya.',
+            'Each chapter answers one question about context-sensitive grammars: what they are, how they compare, how their rules work, and which machine recognises them.',
+          )}
+        </p>
       </header>
-      <div className="study-layout">
-        <aside className="sidebar">
-          <nav className="sidebox" aria-label={tr('Bab', 'Chapters')}>
-            <h4>Field guide</h4>
-            {chapters.map((c) => (
-              <a
-                key={c.id}
-                className={id === c.id ? 'current' : ''}
-                aria-current={id === c.id ? 'page' : undefined}
-                href={'#/learn/' + c.id}
-              >
-                {c.n} / {c.title}
-              </a>
-            ))}
-          </nav>
-          <div className="sidebox">
-            <h4>{tr('Progres ringkasan', 'Overview progress')}</h4>
-            <progress value={read.length} max={chapters.length} />
-            <p>
-              {read.length}/{chapters.length}
-              {tr(' ringkasan dibaca', ' overviews read')}
-            </p>
-          </div>
-        </aside>
-        <article className="article">
-          <div className="row between">
-            <span className="tag color" style={{ background: chapter.color }}>
-              {chapter.type}
-            </span>
-          </div>
-          <h2>{tr('Gambaran umum', 'Overview')}</h2>
-          <p>{chapter.intro}</p>
-          <ChapterFormula id={chapter.id} fallback={chapter.formula} />
-          {(
-            [
-              [tr('Definisi', 'Definition'), chapter.definition],
-              [tr('Intuisi', 'Intuition'), chapter.analogy],
-              [tr('Contoh kerja', 'Worked example'), chapter.example],
-              [tr('Hubungan antarkonsep', 'Concept connections'), chapter.extra],
-            ] as const
-          ).map(([title, body]) => (
-            <section key={title}>
-              <h2>{title}</h2>
-              <p>{body}</p>
-            </section>
-          ))}
-          <div className="row">
-            <a className="btn primary" href={preview('lab/' + chapter.lab)}>
-              {tr('Coba eksperimen ↗', 'Try the experiment ↗')}
-            </a>
-            <a className="btn" href={preview('videos')}>
-              {tr('Video kuliah', 'Video lecture')}
-            </a>
-          </div>
-          <h2>{tr('Silabus', 'Syllabus')}</h2>
-          <ol>
-            {lessons[id]
-              ? lessons[id]!.map((lesson, i) => (
-                  <li key={i}>
-                    <a href={'#/learn/' + id + '/' + (i + 1)}>{tr(...lesson.title)}</a>
-                  </li>
-                ))
-              : chapter.topics.map((topic) => <li key={topic}>{topic}</li>)}
-          </ol>
-          <div className="row">
-            <button className="btn primary" aria-pressed={read.includes(id)} onClick={toggleRead}>
-              {read.includes(id)
-                ? tr('Batalkan tanda dibaca', 'Mark overview unread')
-                : tr('Tandai ringkasan sudah dibaca', 'Mark overview as read')}
-            </button>
-            {chapters[index - 1] && (
-              <a className="btn" href={'#/learn/' + chapters[index - 1]!.id}>
-                {tr('Bab sebelumnya', 'Previous chapter')}
-              </a>
-            )}
-            {chapters[index + 1] && (
-              <a className="btn" href={'#/learn/' + chapters[index + 1]!.id}>
-                {tr('Bab berikutnya', 'Next chapter')}
-              </a>
-            )}
-          </div>
-        </article>
-        <aside className="rightbar">
-          <div className="sidebox">
-            <h4>{tr('Video kuliah', 'Video lecture')}</h4>
-            <p>
-              {tr('Satu video untuk empat modul utama.', 'One video for all four core modules.')}
-            </p>
-            <a href={preview('videos')}>{tr('Buka halaman video ↗', 'Open the lecture page ↗')}</a>
-          </div>
-        </aside>
+      <ol className="roadmap" aria-label={tr('Alur belajar', 'Learning path')}>
+        {chapters.map((c) => (
+          <li key={c.id} style={{ ['--chapter' as string]: c.color }}>
+            <span className="micro">{c.n}</span>
+            <strong>
+              <T text={c.verb} />
+            </strong>
+          </li>
+        ))}
+      </ol>
+      <div className="progress-strip">
+        <span className="micro">
+          {progress.read.length}/{sectionCount} {tr('bagian dipahami', 'sections understood')}
+        </span>
+        <progress
+          max={sectionCount}
+          value={progress.read.length}
+          aria-label={tr('Kemajuan belajar', 'Learning progress')}
+        />
+        {nextUp && (
+          <a className="btn primary" href={href('learn/' + nextUp.c.id + '/' + nextUp.s.id)}>
+            {progress.read.length ? tr('Lanjutkan', 'Continue') : tr('Mulai', 'Start')}:{' '}
+            <T text={nextUp.s.title} /> →
+          </a>
+        )}
+        {progress.read.length > 0 && (
+          <button
+            className="btn small"
+            onClick={() => {
+              if (
+                confirm(
+                  tr(
+                    'Hapus tanda "dipahami" di semua bagian?',
+                    'Clear "understood" marks on every section?',
+                  ),
+                )
+              )
+                progressActions.resetRead();
+            }}
+          >
+            {tr('Atur ulang kemajuan', 'Reset progress')}
+          </button>
+        )}
       </div>
+      <div className="chapter-list">
+        {chapters.map((c) => {
+          const done = c.sections.filter((s) => progress.read.includes(c.id + '/' + s.id)).length;
+          return (
+            <article
+              key={c.id}
+              className="chapter-row"
+              style={{ ['--chapter' as string]: c.color }}
+            >
+              <div className="chapter-art">
+                <ChapterArt id={c.id} />
+              </div>
+              <div className="chapter-body">
+                <div className="row between">
+                  <span className="module-num">{c.n}</span>
+                  <span className="micro">
+                    {done}/{c.sections.length} {tr('dipahami', 'understood')}
+                  </span>
+                </div>
+                <h2>
+                  <a href={href('learn/' + c.id)}>
+                    <T text={c.title} />
+                  </a>
+                </h2>
+                <p className="chapter-question">
+                  <T text={c.question} />
+                </p>
+                <p>
+                  <T text={c.lead} />
+                </p>
+                <ol className="section-links">
+                  {c.sections.map((s, i) => (
+                    <li key={s.id}>
+                      <a href={href('learn/' + c.id + '/' + s.id)}>
+                        <span className="toc-no">
+                          {c.n}.{i + 1}
+                        </span>{' '}
+                        <T text={s.title} />
+                        {progress.read.includes(c.id + '/' + s.id) && (
+                          <span className="toc-done"> ✓</span>
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <section className="section" aria-labelledby="bm">
+        <h2 id="bm">{tr('Penanda', 'Bookmarks')}</h2>
+        {bookmarks.length ? (
+          <ul className="bookmark-list">
+            {bookmarks.map((b) => (
+              <li key={b.key}>
+                <a href={href('learn/' + b.key)}>
+                  {b.chapter.n} · <T text={b.section.title} />
+                </a>
+                <button
+                  className="btn small"
+                  onClick={() => progressActions.toggleSaved(b.key)}
+                  aria-label={tr('Hapus penanda', 'Remove bookmark')}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="note">
+            {tr(
+              'Belum ada penanda. Gunakan ☆ di setiap bagian untuk menyimpannya di sini.',
+              'No bookmarks yet. Use ☆ on any section to keep it here.',
+            )}
+          </p>
+        )}
+      </section>
     </>
   );
 }

@@ -1,22 +1,18 @@
-# Kontrak 10 laboratorium
+# Kontrak 4 laboratorium
 
-Semua engine murni TypeScript, independen dari UI. Pisahkan parser, validator, state snapshot, step, runner dan presentasi. Untuk tiap lab: preset valid, input valid/invalid, reset, state konsisten, hasil dengan alasan. Batas langkah/ukuran dinyatakan sebelum run; cap bukan reject atau bukti undecidable. Gunakan worker atau chunking untuk beban berat, cancel dan reset harus menghentikan run terdahulu.
+> Diperbarui 4 Desember 2026. Lab tm, halting, turingtest, complexity, tsp, subset dan color dihapus; rutenya menampilkan pemberitahuan pensiun.
 
-| ID | Lab | Requirement inti | Bukti minimum |
-|---|---|---|---|
-| analyzer | Grammar Analyzer | Parse aturan, simbol dan ε; klasifikasi bentuk keseluruhan grammar, jelaskan alasan dan pengecualian | right-linear, left-linear, mixed, CFG, CSG, Type 0, invalid lhs, epsilon |
-| derive | Grammar Derivation | Pilih rule dan posisi occurrence, ganti hanya substring yang cocok, undo, trace | derivasi aabbcc, dua occurrence, no match, contraction Type 0 |
-| lba | LBA Simulator | Guided a^n b^n c^n dengan langkah nyata, batas tape, kemudian sandbox sesuai model yang jelas; jangan klaim satu run nondeterministik menentukan penolakan global | abc/aabbcc accept, aabcc/abcb reject, empty reject, batas pita, step cap unknown |
-| tm | Turing Machine | Editor transisi, parser, sparse tape, head/state, step/run/pause/reset/undo, diagram dan log | 111→000, input kosong, palindrome, gerak L/R, konflik transisi, accept/reject, step limit |
-| halting | Halting Demonstrator | Preset halt dan loop yang terbukti dari aturan; trace loop, label timeout unknown | halt, repeated configuration, limit tanpa bukti loop |
-| turingtest | Turing Test | Percakapan skenario berlabel sumber, tebak, penjelasan keterbatasan | pilihan, feedback, reset; tidak mengaku live AI |
-| complexity | Complexity Visualizer | Fungsi 1, log2 n, n, n log n, n², 2^n, n!; skala linear/log yang dilabeli; batas nilai | n=1/2/10, formula benar, tidak overflow chart |
-| tsp | Traveling Salesman | Titik dan jarak yang ditentukan, brute force untuk n kecil, greedy nearest-neighbor, rute kembali ke awal, biaya/operasi | kasus 3/4 node, tie, cap, greedy counterexample |
-| subset | Subset Sum | Input bilangan bulat, target, cari subset dengan indeks, verifikasi sertifikat; batas n | duplikat, 0, negatif jika diizinkan, kosong, no solution vs limit |
-| color | Graph Coloring | Graph sederhana, pilih warna, validasi edge, tantangan k-coloring dan pencarian terbatas jika disediakan | segitiga 2/3 warna, isolated vertex, self-loop invalid, konflik |
+Engine murni TypeScript di `web/src/engines`, tanpa eval; UI di `web/src/components/labs`. Batas dinyatakan sebelum run; batas tercapai bukan penolakan.
 
-## TM dan LBA state
-Pilih model sebelum implementasi. Contoh state: tape sparse Map<number,symbol>, head integer, current state, step count, status, history. Status: ready, running, paused, accepted, rejected, step_limit, invalid, cancelled; stuck hanya jika semantik model mendefinisikannya. Aturan `(state,read) -> (nextState,write,move)`. Konflik deterministik tidak boleh ditimpa diam-diam. Terminal accept/reject tidak dieksekusi lagi. Undo mengembalikan perubahan sel, posisi, state, status, counter. LBA menolak gerakan terlarang sesuai definisi, tidak mengalokasikan sel di luar bound. Jika sandbox nondeterministik memakai BFS konfigurasi terbatas, bedakan frontier habis dari resource limit.
+| ID | Lab | Engine | Kontrak | Bukti |
+|---|---|---|---|---|
+| analyzer | Grammar Rule Analyzer | `grammar.ts` (`parseGrammar`, `analyzeGrammar`, `contextualSplits`) | Parse simbol satu code point, `→`/`->`, `\|`, `ε`; maks 128 produksi; per aturan \|u\| → \|v\|, semua dekomposisi αAβ → αγβ, CF, NC; bentuk paling ketat Type 3/2/1/0 dengan catatan bahwa bentuk ≠ kelas bahasa minimal | engines.test.ts, labs.browser.mjs |
+| derive | Derivation Studio | `grammar.ts` (`applicable`, `rewrite`, `matchRoles`) | Semua kemunculan per aturan, terapkan di posisi terpilih, highlight konteks/target/hasil, undo, reset, target terminal, deteksi jalan buntu, panjang maks 256 | engines.test.ts, labs.browser.mjs |
+| lba | LBA Simulator | `machine.ts` (`compile`, `step`, program `lba`) | LBA deterministik 11 state, Γ = {a,b,c,X,Y,Z,⊢,⊣,□}; head tidak melewati penanda; status Ready, Running, Accepted, Rejected, Execution limit reached, Boundary violation, Undefined transition (input di luar {a,b,c} ditolak sebelum run sebagai error validasi); undo, run dengan 3 kecepatan, batas 100–20 000, riwayat ≤ 5000; alasan penolakan dari state | engines.test.ts, labs.browser.mjs |
+| membership | Membership Explorer | `membership.ts` di `workers/membership.worker.ts` | BFS bentuk sentensial; panjang > \|w\| dipangkas hanya bila grammar non-contracting; ACCEPT dengan derivasi saksi, REJECT hanya bila ruang habis pada grammar non-contracting, UNKNOWN untuk batas node atau grammar contracting; batas 10k/100k/500k; cancel menghentikan worker; \|w\| ≤ 24 | engines.test.ts, labs.browser.mjs |
 
-## UI
-Mode guided/sandbox sesuai relevansi, bukan wajib custom machine untuk Turing Test. Penjelasan per langkah, tape/state diagram/table sinkron, kecepatan, keyboard/focus, error yang jelas, counter. Tidak ada tombol mati tanpa alasan.
+## Kasus wajib yang diuji
+- Analyzer: grammar aⁿbⁿcⁿ (CB → BC NC tapi non-kontekstual), regular, ε dengan S tak muncul di kanan, Type 0 contracting, input invalid.
+- Derivation: urutan aabbcc, hover peran, undo, target tercapai, jalan buntu.
+- LBA: aabbcc accept (pita akhir ⊢XXYYZZ⊣), aabcc reject dengan alasan, ε reject, 'abd' invalid, batas 100 pada input 24 simbol = limit bukan reject.
+- Membership: aabbcc ACCEPT dengan 8 bentuk, aabbc REJECT, Type 0 'aa' UNKNOWN, 'abx' error validasi.

@@ -1,57 +1,82 @@
-import { glossaryEntries, labDescriptions } from './english-notes';
-import { lessons } from './lessons';
-import { experiments } from './experiments';
+import { chapters, labs } from './curriculum';
 import { glossary } from './glossary';
-import { chapters } from './chapters';
-type Hit = { enTitle?: string; title: string; route: string; body: string };
-const index: Hit[] = [
-  ...chapters.map((c) => ({ title: c.title, body: c.intro, route: 'learn/' + c.id })),
-  ...Object.entries(lessons).flatMap(([module, items]) =>
-    items.map((l, i) => ({
-      title: l.title[0],
-      enTitle: l.title[1],
-      body: [l.title[1], ...l.question, ...l.definition].join(' '),
-      route: 'learn/' + module + '/' + (i + 1),
+import type { Bi } from './types';
+
+interface Entry {
+  route: string;
+  title: Bi;
+  text: string;
+}
+const strip = (s: string) => s.replace(/[`*$\\]/g, '');
+const entries: Entry[] = [
+  ...chapters.map((c) => ({
+    route: 'learn/' + c.id,
+    title: [c.n + ' · ' + c.title[0], c.n + ' · ' + c.title[1]] as const,
+    text: strip(c.question.join(' ') + ' ' + c.lead.join(' ')),
+  })),
+  ...chapters.flatMap((c) =>
+    c.sections.map((s, i) => ({
+      route: 'learn/' + c.id + '/' + s.id,
+      title: [
+        c.n + '.' + (i + 1) + ' ' + strip(s.title[0]),
+        c.n + '.' + (i + 1) + ' ' + strip(s.title[1]),
+      ] as const,
+      text: strip([s.question, ...s.intuition, ...(s.formal ?? []), ...s.summary].flat().join(' ')),
     })),
   ),
-  ...experiments.map(([id, title, body]) => ({
-    title,
-    body: body + ' ' + labDescriptions[id],
-    route: 'lab/' + id,
+  ...labs.map((l) => ({
+    route: 'lab/' + l.id,
+    title: ['Lab ' + l.n + ' · ' + l.title[0], 'Lab ' + l.n + ' · ' + l.title[1]] as const,
+    text: l.description.join(' '),
   })),
-  ...glossary.map(([title, body]) => ({
-    title,
-    body: body + ' ' + glossaryEntries[title]![0],
-    route: 'learn/' + glossaryEntries[title]![1],
+  ...glossary.map((g) => ({
+    route: g.route,
+    title: [g.term, g.term] as const,
+    text: g.definition.join(' '),
   })),
-  ...[
-    ['Video lecture', 'videos'],
-    ['Practice', 'practice'],
-    ['Computation Map', 'map'],
-    ['Resources', 'resources'],
-    ['About', 'about'],
-  ].map(([title, route]) => ({ title: title!, body: '', route: route! })),
+  {
+    route: 'practice',
+    title: ['Latihan', 'Practice'],
+    text: 'quiz kuis soal questions proof pembuktian',
+  },
+  {
+    route: 'map',
+    title: ['Peta konsep', 'Concept map'],
+    text: 'concept map peta hierarchy hierarki',
+  },
+  {
+    route: 'resources/cheat-sheet',
+    title: ['Lembar ringkas', 'Cheat sheet'],
+    text: 'cheat sheet ringkasan formula',
+  },
+  {
+    route: 'resources/references',
+    title: ['Rujukan akademis', 'Academic references'],
+    text: 'references rujukan sipser hopcroft kuroda',
+  },
+  {
+    route: 'videos',
+    title: ['Video kuliah', 'Video lecture'],
+    text: 'video youtube lecture kuliah',
+  },
 ];
-export function search(raw: string, english = false) {
-  const q = raw.trim().toLocaleLowerCase();
-  return index
-    .map((item) => {
-      const title = (english ? (item.enTitle ?? item.title) : item.title).toLocaleLowerCase();
-      const score = !q
-        ? 1
-        : title === q
-          ? 5
-          : title.startsWith(q)
-            ? 4
-            : title.includes(q)
-              ? 3
-              : item.body.toLocaleLowerCase().includes(q)
-                ? 1
-                : 0;
-      return { item, score };
+
+/** Case-insensitive search; title matches rank above body matches. */
+export function search(query: string, english: boolean) {
+  const q = query.trim().toLocaleLowerCase();
+  if (!q) return [];
+  const lang = english ? 1 : 0;
+  const scored = entries
+    .map((e) => {
+      const title = e.title[lang];
+      const t = title.toLocaleLowerCase();
+      const score = t.includes(q) ? 2 : e.text.toLocaleLowerCase().includes(q) ? 1 : 0;
+      return { route: e.route, title, score };
     })
-    .filter((hit) => hit.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 30)
-    .map(({ item }) => ({ ...item, title: english ? (item.enTitle ?? item.title) : item.title }));
+    .filter((e) => e.score > 0)
+    .sort((a, b) => b.score - a.score);
+  const seen = new Set<string>();
+  return scored
+    .filter((e) => !seen.has(e.route + e.title) && seen.add(e.route + e.title))
+    .slice(0, 24);
 }

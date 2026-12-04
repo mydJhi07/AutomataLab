@@ -1,12 +1,20 @@
 # Rencana pengujian
 
-Phase 04: `node --version`, `npm --version`, `npm install`, `npm run test:foundation`, `npm run typecheck`, `npm run build`, `npm run preview`. Smoke shell dan prototype.html. Tes browser nyata jika tersedia. Catat perintah, versi, hasil.
+Semua perintah dijalankan dari `web/` setelah `npm ci`. Jalankan `npm run build` sebelum tes browser atau kualitas.
 
-Phase 05: Playwright untuk navigasi, reload, back/forward, unknown route, menu mobile, search, light/dark, presentation, progress, placeholder URL. Screenshot baseline/refactor pada 1440/1024/768/390/320. Tidak ada console error, broken asset, overflow page. Tape dapat overflow dalam panel sengaja. Rute hash baseline: 8 top-level termasuk home, 5 learn detail, 10 lab detail, 4 practice detail = 27.
+| Lapisan | Perintah | Cakupan |
+|---|---|---|
+| Lint dan format | `npm run lint`, `npm run format:check` | ESLint, Prettier |
+| Kontrak fondasi | `npm test` | Hash referensi, konfigurasi kosong, base relatif, workflow deploy manual, dokumen wajib |
+| Unit | `npm run test:unit` | `engines.test.ts` (grammar, membership, LBA) dan `app.test.ts` (rute, migrasi, integritas konten, kuis vs engine, glosarium, rujukan, konfigurasi, pencarian) |
+| Tipe | `npm run typecheck` | TypeScript strict |
+| Gabungan | `npm run verify` | Semua di atas |
+| Browser | `npm run test:browser` | Preview subpath sementara; `home`, `reader`, `labs`, `practice` (lihat skrip) |
+| Kualitas | `npm run test:quality` | Lighthouse mobile simulasi (3 run, median) dan axe WCAG 2.2 AA pada 16 rute × tema terang dan gelap |
+| Screenshot | `node scripts/screens.mjs OUTDIR WIDTHS "" ROUTES…` (`SHOT_DARK=1`, `SHOT_FULL=0`) | Bukti visual |
+| Pembanding referensi | `node scripts/visual.mjs` | Geometri hero vs HTML acuan pada 7 lebar |
 
-Phase 06–08: unit test engine dengan expected trace yang independen; input kosong, invalid, cap, cancellation, reset, terminal state, nondeterminisme jika didukung; audit 64 topik/80 soal; pisahkan hitung operasi dengan wall time; uji contoh positif/negatif. Gunakan Vitest dan Playwright setelah dependency diverifikasi. Jangan install paket berat yang belum diperlukan.
-
-Phase 09–11: uji localStorage blocked/corrupt, persistent theme/progress, versi data, bilingual lengkap, XSS payload pada parser/URL, external link safety, link video kosong dan valid; uji network gagal tanpa mematahkan konten; no YouTube load saat URL kosong. Uji keyboard, screen reader labels, contrast, prefers-reduced-motion; Lighthouse dengan perangkat/setting dicatat. Build static di subpath dan uji direct hash route. Jangan publish preview prototype dalam rilis final. Release gate memerlukan persetujuan pengguna.
-
-## Format hasil
-`ID | PASS/FAIL/NOT_RUN/PARTIAL | command & actual evidence | issue | next action`. Screenshot, logs dan hasil tes nyata; jangan menulis hasil tanpa menjalankan. Ketidaktersediaan tool bukan PASS.
+## Prinsip
+- Hasil ditulis hanya setelah perintah dijalankan; format `PASS/FAIL/NOT_RUN/PARTIAL` + perintah + bukti.
+- Perbaiki bug nyata, bukan melemahkan tes. Penyesuaian tes hanya bila tes salah membaca UI (mis. teks uppercase CSS, elemen lazy).
+- Tes di CI memakai Chromium (`PLAYWRIGHT_CHANNEL=chromium`); lokal memakai Edge.

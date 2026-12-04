@@ -1,25 +1,22 @@
-# Kriteria penerimaan
+# Kriteria penerimaan — cakupan CSG
+
+Diperbarui 4 Desember 2026. Kriteria empat modul lama (64 topik, 10 lab, 80 soal) diganti oleh keputusan pengguna. Status terbaru ada di `docs/STATUS.md` dan `docs/TEST_RESULTS.md`.
 
 | ID | Kriteria | Bukti |
 |---|---|---|
-| F04-01 | Referensi persis, hash match | test:foundation |
-| F04-02 | Node kompatibel, dependencies terpasang, lockfile | node/npm version, npm install |
-| F04-03 | Typecheck, build sukses | npm run verify/build |
-| F04-04 | Shell dan prototype preview tersedia, route demo berfungsi | browser smoke |
-| F04-05 | Static-only, URL kosong, workflow belum deploy | review konfigurasi |
-| UI-01 | Semua route React parity baseline dan valid refresh hash | screenshot + E2E |
-| UI-02 | 320/390/768/1024/1440 tanpa overflow tak disengaja | screenshot + DOM check |
-| AC-01 | Empat modul menjawab seluruh pertanyaan asli | requirement matrix |
-| AC-02 | 64 topik penuh, referensi valid, ID/EN setara | content audit |
-| SIM-01 | Semua 10 lab sesuai kontrak | unit + browser test |
-| SIM-02 | Loop/limit tidak disamakan dengan reject, undo/run/cancel konsisten | edge tests |
-| QUIZ-01 | 80 soal, 20 per modul, pembahasan, pedoman uraian | inventory + review |
-| VID-01 | Satu URL, embed opsional, fallback link, timestamp null valid | config & E2E |
-| PORT-01 | Satu link HTTPS ke portofolio, About/footer, tab baru aman | E2E |
-| SEC-01 | No XSS dari input, no eval, no secrets/auth/backend | review + hostile input tests |
-| ACC-01 | Keyboard, focus, label, contrast, reduced motion | manual + axe |
-| PERF-01 | Target Lighthouse performance ≥90 pada kondisi dicatat | report, bukan angka asumsi |
-| REL-01 | Lockfile, test, build, static subpath, no preview prototype in final release | CI + dist review |
-| REL-02 | Owner approve publication, GitHub Pages URL dan smoke | actual deployment evidence |
-
-URL video/portofolio belum ada: blank state harus lulus; pemutaran dan tautan aktual tetap NOT_RUN sampai URL nyata tersedia. Jangan menyamarkan blocker. Tidak ada klaim 100% hanya karena build lulus.
+| SC-01 | Hanya CSG: tidak ada modul, lab, soal, peta atau pencarian UG/TM/CC | app.test.ts (search), home.browser.mjs ('salesman' tidak ditemukan) |
+| SC-02 | Empat bab menjawab empat pertanyaan, alur Understand → Compare → Derive → Recognize | ACADEMIC_COVERAGE_MATRIX.md, home/reader browser |
+| SC-03 | Rute lama dialihkan atau diberi pemberitahuan; tidak ada halaman kosong | app.test.ts routes, home.browser.mjs |
+| SC-04 | Migrasi localStorage aman: kunci lama tidak dihapus, data tidak terkait tidak disentuh, tidak ada `localStorage.clear()` | app.test.ts, reader/home browser |
+| CT-01 | 27 bagian bilingual lengkap, markup seimbang, referensi valid | app.test.ts, reader.browser.mjs |
+| CT-02 | 40–60 soal berpembahasan, tiga level, ≥ 8 jenis, asesmen akhir, pembuktian dengan rubrik per bab | app.test.ts, practice.browser.mjs |
+| LAB-01 | Empat lab berfungsi sesuai SIMULATOR_SPECIFICATION.md | engines.test.ts, labs.browser.mjs |
+| LAB-02 | Batas langkah/node tidak disamakan dengan reject | engines.test.ts, labs.browser.mjs |
+| UI-01 | Identitas desain dipertahankan (palet, tipografi, border, solid shadow, manga, hero komputer) | VISUAL_VALIDATION.md |
+| UI-02 | Tanpa horizontal overflow halaman 320–1920 | home.browser.mjs (20 rute × 7 lebar) |
+| ACC-01 | axe WCAG 2.2 AA nol pelanggaran, tema terang dan gelap | quality.mjs → ACCESSIBILITY.json |
+| PERF-01 | Lighthouse performance ≥ 90 pada kondisi yang dicatat (target, bukan jaminan) | PERFORMANCE.json |
+| SEC-01 | Tanpa eval, innerHTML dari input, secrets, backend; link eksternal aman | review kode, app.test.ts |
+| VID-01 | Satu video; empty state jujur; timestamp hanya bila valid | app.test.ts, home.browser.mjs |
+| REL-01 | verify, build, tes browser lulus; dist tanpa prototipe | TEST_RESULTS.md |
+| REL-02 | Pemilik menyetujui push dan deploy; URL publik diuji | NOT_RUN sampai ada persetujuan |

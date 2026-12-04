@@ -1,34 +1,28 @@
-# Hasil pengujian lokal
+# Hasil pengujian — transformasi CSG
 
-| Pemeriksaan | Status | Bukti dan cakupan |
-|---|---|---|
-| npm run verify | PASS | 19 tes Node dan TypeScript strict. Manifest SHA-256 mencakup referensi desain. |
-| LBA | PASS | Semua 1.093 string atas a,b,c hingga panjang enam dibandingkan dengan predikat bahasa independen. Head diperiksa pada setiap langkah. |
-| Palindrom | PASS | 255 string biner hingga panjang tujuh dibandingkan dengan reversal. |
-| Unary addition | PASS | 36 pasangan panjang operand nol hingga lima beserta input tanpa separator dan separator ganda. |
-| Build statis | PASS | Vite 7.3.8, base relatif, font lokal, chunk per rute, artefak di web/dist. |
-| Browser kurikulum | PASS | 64 submateri, dua bahasa, jawaban knowledge check, bookmark dan persistensi. Seluruh 80 soal dijawab melalui UI dan diuji terhadap kunci tersimpan. |
-| Browser navigasi dan lab | PASS | 15 rute pembaca pada 7 viewport; 10 lab pada 7 viewport; 8 alur interaksi lab. Beranda diperiksa pada tujuh viewport. |
-| Audit dependensi | PASS | npm audit melaporkan nol advisory sesudah Vite ditingkatkan ke 7.3.8. |
-| Aksesibilitas otomatis | PASS | Hasil per rute ada pada ACCESSIBILITY.json. Pengujian screen reader dan audit manual menyeluruh MANUAL_PENDING. |
-| Performa | PASS pada pengukuran | PERFORMANCE.json mencatat waktu, browser, kondisi dan skor aktual. Variasi skor antarrun mungkin terjadi. |
-| Deployment GitHub | NOT_RUN | Publikasi memerlukan persetujuan pemilik. |
+Dijalankan 4 Desember 2026 di Windows 11, Node v26.13.1, npm 11.20.0, Microsoft Edge 158.0.4370.45 (Playwright channel `msedge`), dari direktori `web/` pada branch `refactor/csg-only` (perubahan belum di-commit). Semua hasil di bawah berasal dari perintah yang benar-benar dijalankan pada build terakhir.
 
-Tes browser pada build produksi menggunakan preview sementara di loopback dan prefix /AutomataLab/. Tes kunci soal memastikan konsistensi data dan UI; review kebenaran akademis independen masih MANUAL_PENDING.
+| ID | Status | Perintah | Bukti |
+|---|---|---|---|
+| T-01 | PASS | `npm run verify` (dijalankan ulang setelah format terakhir) | ESLint 0 masalah; Prettier bersih; `node --test` 6/6; Vitest 2 file, 51/51 (25 engine + 26 aplikasi); `tsc --noEmit` bersih; exit 0 |
+| T-02 | PASS | `npm run build` | Exit 0. Chunk utama 388,35 kB (126,43 kB gzip); KaTeX dimuat malas (≈ 77 kB gzip); lab, bab, figur dan latihan di-split |
+| T-03 | PASS | `npm run test:browser` | 25/25 pemeriksaan pada 4 skrip (home, reader, labs, practice) di preview subpath `/AutomataLab/`; exit 0 |
+| T-04 | PASS | (bagian T-03) | Tanpa horizontal overflow pada 20 rute × 7 lebar (320, 390, 430, 768, 1024, 1440, 1920) |
+| T-05 | PASS | `npm run test:quality` | axe WCAG 2.0/2.1/2.2 A–AA: 0 pelanggaran pada 16 rute × 2 tema (32 pemindaian), 390 × 844 |
+| T-06 | PASS (target) | `npm run test:quality` | Lighthouse 13.7.0 pada beranda, mobile, throttling simulasi, 3 run: performance 96 / 94 / 96 (median 96; run sebelumnya pada hari yang sama 92 / 97 / 94); accessibility 100; best practices 100; SEO 100. Rincian run terakhir: `PERFORMANCE.json` (2026-12-04T13:45:30Z) |
+| T-07 | PASS | `npm audit` | 0 kerentanan |
+| T-08 | PASS | `sha256sum references/AutomataLab_Concept01_Refined.html` | `4d5576d1…f447` sesuai manifest; file referensi tidak berubah |
+| T-09 | PASS | `ls web/dist` | Hanya `index.html`, `assets/`, `art/`; tidak ada `prototype.html` |
+| T-10 | PASS | `node scripts/visual.mjs` | Geometri hero/ilustrasi vs referensi pada 7 lebar (lihat VISUAL_VALIDATION.md) |
+| T-11 | NOT_RUN | — | Pembaca layar nyata (NVDA/VoiceOver), perangkat fisik iOS/Android |
+| T-12 | NOT_RUN | — | CI GitHub Actions dan URL GitHub Pages publik (butuh push/deploy yang belum disetujui) |
+| T-13 | MANUAL_PENDING | — | Pemutaran video dan tautan portofolio: URL belum diberikan pemilik; empty state sudah diuji |
 
-## Verifikasi build lokal 4 Desember 2026
+## Isi tes browser
+- **home.browser.mjs**: overflow; hero, statistik terhitung, kartu bab, teaser derivasi; navigasi; redirect `#/learn/csg/6 → #/learn/derive/walkthrough`; pemberitahuan modul pensiun; empty state video; pencarian dengan keyboard; persistensi tema dan bahasa; kunci localStorage lain tidak tersentuh; tanpa error halaman/konsol.
+- **reader.browser.mjs**: migrasi progres v1 → v2 tanpa menghapus kunci lama; 27 bagian dengan TOC, figur, KaTeX dan tanpa markup mentah; scroll ke bagian; tandai dipahami dan bookmark tersimpan; DerivationPlayer 1/7 → 7/7; mode Inggris; skip link; mode presentasi (masuk, panah, Escape, fokus kembali).
+- **labs.browser.mjs**: analyzer (kontekstual/non-contracting/ε/error), Derivation Studio (highlight, undo, target, jalan buntu), LBA (step, undo, accept, alasan reject, ε, input invalid, batas langkah, run), Membership (ACCEPT, REJECT, UNKNOWN, error input).
+- **practice.browser.mjs**: 12 soal per bab dan pembuktian; skor asesmen akhir dan ulangi; mencocokkan; urutan derivasi; rubrik dan solusi.
 
-PASS untuk build produksi, ESLint, Prettier, TypeScript, 19 tes Node dan 7 tes Vitest. Pada build ini Playwright memverifikasi 80 soal Inggris, persistensi nilai setelah refresh, pergantian bahasa, pencocokan empat pasangan, pengurutan derivasi dan delapan rute Inggris. Label aksesibel pilihan pasangan diperbaiki di GuidedExercises.tsx. Lighthouse mencatat 97/100/100/100 dan axe mencatat nol temuan pada sebelas rute yang dipindai. Bukti pengukuran berada dalam PERFORMANCE.json dan ACCESSIBILITY.json. Gate rilis PARTIAL. Review akademis per contoh dan soal, inspeksi visual per rute, dan uji pembaca layar manual masih terbuka. Publikasi NOT_RUN.
-
-## Regresi akhir lokal, 4 Desember 2026
-
-Sesuai permintaan pemilik untuk langsung ke langkah 4, seluruh perintah berikut dijalankan berurutan dari `web` pada satu build produksi. Hasil akhir proses 0.
-
-| Perintah | Hasil |
-|---|---|
-| `npm run verify` | PASS. ESLint, Prettier, 19 tes Node, 7 tes Vitest dan TypeScript. |
-| `npm run build` | PASS. Vite 7.3.8 menghasilkan `web/dist`. |
-| `npm run test:browser` | PASS. Lima suite pada subpath /AutomataLab/. Tata letak 15 rute pada tujuh lebar layar, 70 kombinasi viewport/rute lab, delapan alur lab interaktif, 64 submateri bilingual, 80 soal, progres, bookmark, pencocokan dan pengurutan derivasi. |
-| `npm run test:quality` | PASS. Beranda mencapai 97 performa, 100 aksesibilitas, 100 praktik terbaik dan 100 SEO pada run dengan performa median dari tiga simulasi mobile. Axe mencatat nol pelanggaran pada sebelas rute. |
-
-Bukti pengukuran tersedia di PERFORMANCE.json dan ACCESSIBILITY.json. Seluruh skenario regresi lulus sesudah perbaikan label latihan pencocokan. Tidak diperlukan perubahan kode tambahan dalam putaran ini. Gate regresi PASS. Gate rilis keseluruhan PARTIAL karena telaah akademis, pemeriksaan visual per rute, kelengkapan bahasa pada cabang kesalahan, dan uji aksesibilitas manual masih terbuka. Publikasi NOT_RUN.
+## Perubahan tes yang bukan perbaikan bug
+Beberapa tes disesuaikan karena membaca UI secara keliru, bukan untuk menutupi bug: pemeriksaan teks dibuat case-insensitive (label di-uppercase oleh CSS), penantian elemen yang dimuat malas, selector yang lebih spesifik (legenda vs ubin, dua teks "Basis:"), dan reload sebelum uji skip link. Bug nyata yang ditemukan tes (tombol bergetar saat hover, label pencarian berubah, kontras) diperbaiki pada kode.
