@@ -1,22 +1,21 @@
-# Roadmap dengan gate
+# Roadmap
 
-| Phase | Deliverable | Gate |
+Fase 01–12 lama (platform empat modul) selesai sampai rilis lokal `eb02387`. Mulai 4 Desember 2026 proyek mengikuti transformasi CSG (fase 00–21) dari prompt pengguna. Rinciannya di `docs/CSG_REFACTOR_PLAN.md`.
+
+| Fase | Isi | Status |
 |---|---|---|
-| 01 | Spesifikasi | Disetujui konsep |
-| 02 | Prototipe | HTML interaktif |
-| 03 | Finalisasi desain | Refined disetujui pengguna |
-| 04 | Fondasi repo, dependency, konfigurasi, CI, docs | install + lockfile + verify + build + preview smoke |
-| 05 | Migrasi UI React per rute | Parity visual/fungsi, screenshot, no iframe final, 27 rute baseline diperiksa |
-| 06 | Konten akademik | 64 topik lengkap, matriks pertanyaan, sumber dicek, audit teori |
-| 07 | Engines grammar dan automata | Analyzer, derivation, LBA, TM, halting unit & integration |
-| 08 | Lab lain dan kuis | 10 lab total, 80 soal dengan pembahasan, tes kasus batas |
-| 09 | Fitur pendukung | Search, video tunggal, portfolio, bilingual, tema, progres, bookmark, presentation |
-| 10 | Audit | Akademik, kode, keamanan, accessibility, regression report |
-| 11 | Testing & optimization | E2E, responsive, performance, GitHub subpath preview, gate release |
-| 12 | GitHub Pages | Owner menyetujui repo/push/deploy, URL live, smoke produksi |
+| 00–01 | Audit repo, pemetaan cakupan dan dependensi, baseline screenshot | PASS |
+| 02–04 | Hapus modul UG/TM/CC, lab dan aset terkait; rute baru dan redirect; migrasi penyimpanan | PASS |
+| 05–08 | Empat bab, 27 bagian bilingual, figur, DerivationPlayer | PASS |
+| 09–12 | Empat lab (analyzer, derive, LBA, membership + worker) | PASS |
+| 13–14 | Practice (48 soal, asesmen akhir, mencocokkan, urutan, pembuktian) | PASS |
+| 15 | Resources: glosarium, cheat sheet, rujukan, peta konsep | PASS |
+| 16 | Beranda, hero CSG, video, about | PASS |
+| 17 | Pengujian unit, browser, responsif, aksesibilitas, Lighthouse | PASS (lokal) |
+| 18 | Tiga self-review | PASS, lihat SELF_REVIEW.md |
+| 19 | Dokumentasi | PASS |
+| 20 | Kesiapan rilis lokal | RELEASE_READY_LOCAL |
+| 21 | Push dan deploy GitHub Pages | NOT_RUN — memerlukan persetujuan eksplisit pemilik |
 
-## Urutan migrasi Phase 05
-Shell, tokens, header/footer → home & hero → learn overview + 5 routes → lab overview + 10 routes → videos → practice + 4 module routes → map/resources/about → search/theme/presentation/progress parity. Commit kecil hanya setelah user menyetujui commit. Gunakan baseline screenshot dan browser test setiap batch. Jika mempertahankan demo engine sementara, beri label cakupan; ganti pada Phase 07/08.
-
-## Gate rule
-Jangan lanjut otomatis jika FAIL/PARTIAL/NOT_RUN pada kriteria wajib; laporkan bukti dan blocker. User dapat mengizinkan pengecualian eksplisit, catat di DECISIONS. UI final tidak berarti materi/engine selesai.
+## Aturan gate
+Jangan push, deploy, atau mengubah alamat publikasi tanpa instruksi pemilik. Status FAIL/PARTIAL/NOT_RUN harus dilaporkan apa adanya.

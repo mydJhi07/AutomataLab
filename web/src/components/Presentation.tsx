@@ -23,6 +23,8 @@ export function Presentation({ route }: { route: string }) {
     if (!active) return;
     document.body.classList.add('teaching');
     cursor.current = 0;
+    // The toggle sits at the end of the page; a presentation starts at its first heading.
+    sections()[0]?.scrollIntoView({ block: 'start', behavior: 'instant' });
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setActive(false);

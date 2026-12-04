@@ -31,6 +31,8 @@ export type Snapshot = {
   last?: Rule;
 };
 export const blank = '□';
+export const LEFT_END = '⊢';
+export const RIGHT_END = '⊣';
 function symbols(text: string) {
   return [...text];
 }
@@ -52,6 +54,11 @@ export function compile(p: Program): Machine {
     throw Error('Periksa alfabet input, alfabet pita dan simbol kosong □.');
   if (symbols(p.input).some((s) => !inputAlphabet.includes(s)))
     throw Error('Input memuat simbol di luar alfabet.');
+  if (
+    p.bounded &&
+    [LEFT_END, RIGHT_END].some((m) => !tapeAlphabet.includes(m) || inputAlphabet.includes(m))
+  )
+    throw Error('Penanda ujung ⊢ dan ⊣ harus berada di alfabet pita, bukan alfabet input.');
   const rules: Rule[] = [],
     table = new Map<string, Rule>();
   for (const [i, line] of p.transitions.split(/\r?\n/).entries()) {
@@ -68,13 +75,19 @@ export function compile(p: Program): Machine {
       !['L', 'R', 'S'].includes(move!)
     )
       throw Error('Transisi tidak sah pada baris ' + (i + 1));
+    if (
+      p.bounded &&
+      ((read === LEFT_END && (write !== LEFT_END || move === 'L')) ||
+        (read === RIGHT_END && (write !== RIGHT_END || move === 'R')))
+    )
+      throw Error('Transisi pada baris ' + (i + 1) + ' menimpa penanda ujung atau keluar batas.');
     const key = JSON.stringify([from, read]);
     if (table.has(key)) throw Error('Transisi deterministik ganda pada baris ' + (i + 1));
     const rule = { from: from!, read: read!, to: to!, write: write!, move: move as Move };
     table.set(key, rule);
     rules.push(rule);
   }
-  const cells = p.bounded ? ['⊢', ...symbols(p.input), '⊣'] : symbols(p.input);
+  const cells = p.bounded ? [LEFT_END, ...symbols(p.input), RIGHT_END] : symbols(p.input);
   return {
     rules,
     table,
@@ -112,75 +125,22 @@ export function advance(machine: Machine, s: Snapshot, limit: number): Snapshot 
 export function signature(s: Snapshot) {
   return JSON.stringify([s.state, s.head, [...s.tape].sort(([a], [b]) => a - b)]);
 }
-export const flip: Program = {
-  states: 'q0 accept reject',
-  inputAlphabet: '01',
-  tapeAlphabet: '01□',
-  input: '111',
-  transitions: 'q0 1 q0 0 R\nq0 0 q0 1 R\nq0 □ accept □ S',
-};
-// A separator is consumed while shifting the output block one cell to the left.
-const unaryAddition: Program = {
-  input: '111+11',
-  inputAlphabet: '1+',
-  tapeAlphabet: '1+□',
-  states: 'q0 rest trim accept reject',
-  transitions: [
-    'q0 1 q0 1 R',
-    'q0 + rest 1 R',
-    'q0 □ reject □ S',
-    'rest 1 rest 1 R',
-    'rest + reject + S',
-    'rest □ trim □ L',
-    'trim 1 accept □ S',
-  ].join('\n'),
-};
-// X marks a paired bit. Each pass compares the leftmost and rightmost live bits.
-const palindrome: Program = {
-  input: '0110',
-  inputAlphabet: '01',
-  tapeAlphabet: '01X□',
-  states: 'q0 seek0 seek1 match0 match1 rewind accept reject',
-  transitions: [
-    'q0 X q0 X R',
-    'q0 □ accept □ S',
-    'q0 0 seek0 X R',
-    'q0 1 seek1 X R',
-    ...['0', '1'].flatMap((bit) => [
-      ...['0', '1', 'X'].map((s) => 'seek' + bit + ' ' + s + ' seek' + bit + ' ' + s + ' R'),
-      'seek' + bit + ' □ match' + bit + ' □ L',
-      'match' + bit + ' X match' + bit + ' X L',
-      'match' + bit + ' □ accept □ S',
-      'match' + bit + ' ' + bit + ' rewind X L',
-      'match' +
-        bit +
-        ' ' +
-        (bit === '0' ? '1' : '0') +
-        ' reject ' +
-        (bit === '0' ? '1' : '0') +
-        ' S',
-    ]),
-    ...['0', '1', 'X'].map((s) => 'rewind ' + s + ' rewind ' + s + ' L'),
-    'rewind □ q0 □ R',
-  ].join('\n'),
-};
-
-export const presets: Record<string, Program> = {
-  'Binary symbol replacement': flip,
-  'Unary addition': unaryAddition,
-  'Binary palindrome': palindrome,
-  'Binary increment': {
-    ...flip,
-    input: '1011',
-    states: 'q0 carry accept reject',
-    transitions:
-      'q0 0 q0 0 R\nq0 1 q0 1 R\nq0 □ carry □ L\ncarry 1 carry 0 L\ncarry 0 accept 1 S\ncarry □ accept 1 S',
-  },
-  Reject: { ...flip, input: '', transitions: 'q0 □ reject □ S' },
-  'Repeated configuration': { ...flip, input: '', transitions: 'q0 □ q0 □ S' },
-  'Unbounded walk': { ...flip, input: '', transitions: 'q0 □ q0 □ R' },
-};
-// First verify the block order; each subsequent pass marks one a, b and c.
+/** Run until a halting status or the step limit; returns every snapshot when `trace` is set. */
+export function run(machine: Machine, limit: number, trace = false) {
+  let s = machine.initial;
+  const history: Snapshot[] = [];
+  while (s.status === 'Ready' || s.status === 'Running') {
+    s = advance(machine, s, limit);
+    if (trace) history.push(s);
+  }
+  return { final: s, history };
+}
+export function tapeCells(machine: Machine, s: Snapshot): string[] {
+  return Array.from({ length: machine.max + 1 }, (_, i) => s.tape.get(i) ?? blank);
+}
+// Deterministic LBA for { aⁿbⁿcⁿ | n ≥ 1 }. The tape holds ⊢ w ⊣ and the head never leaves it.
+// First verify the block order a⁺b⁺c⁺; each later round marks one a, b and c as X, Y and Z.
+// Every (state, symbol) pair not listed below moves to reject without moving.
 function lbaProgram(): Program {
   const alphabet = 'abcXYZ⊢⊣';
   const rows: string[] = [];

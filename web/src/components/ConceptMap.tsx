@@ -1,186 +1,310 @@
+import { useId, useState } from 'react';
 import { useTranslation } from '../config/language';
-import { useState } from 'react';
+import { href } from '../routes';
 
-const baseConcepts = [
-  ['Bahasa formal', 'Himpunan string di atas suatu alfabet.', 'foundation'],
-  ['Grammar', 'Sistem produksi yang menurunkan string dari simbol awal.', 'foundation'],
-  [
-    'Hierarki Chomsky',
-    'Empat keluarga grammar menghasilkan empat kelas bahasa bertingkat.',
-    'foundation',
-  ],
-  ['Regular grammar', 'Grammar linear kanan atau linear kiri yang konsisten.', 'foundation'],
-  ['Context-free grammar', 'Setiap sisi kiri produksi berupa satu nonterminal.', 'foundation'],
-  [
-    'Context-sensitive grammar',
-    'Pada bentuk non-contracting, panjang hasil sekurangnya sepanjang sisi kiri. Pengecualian ε memerlukan syarat simbol awal.',
-    'csg',
-  ],
-  [
-    'Unrestricted grammar',
-    'Sisi kiri memuat sedikitnya satu nonterminal. Sisi kanan dapat kosong.',
-    'ug',
-  ],
-  ['Finite automata', 'Kontrol hingga mencukupi untuk mengenali bahasa regular.', 'foundation'],
-  [
-    'Pushdown automata',
-    'Kontrol hingga dan sebuah stack. Model nondeterministik mengenali tepat bahasa context-free.',
-    'foundation',
-  ],
-  [
-    'Linear bounded automata',
-    'Pita kerja dibatasi secara linear terhadap panjang input. Model nondeterministik mengenali tepat bahasa context-sensitive.',
-    'csg',
-  ],
-  [
-    'Turing machine',
-    'Kontrol hingga dengan head baca-tulis pada pita yang dapat berkembang.',
-    'tm',
-  ],
-  ['Decidability', 'Ada mesin yang selalu berhenti dan menjawab membership dengan benar.', 'tm'],
-  [
-    'Recognizability',
-    'Semua anggota diterima dalam waktu berhingga. Pada nonanggota mesin dapat menolak atau berjalan terus.',
-    'tm',
-  ],
-  [
-    'Computability',
-    'Mempelajari masalah yang memiliki solusi algoritmis dan batas kemampuan algoritma.',
-    'tm',
-  ],
-  [
-    'Computational complexity',
-    'Mengukur sumber daya algoritma sebagai fungsi panjang encoding input.',
-    'cc',
-  ],
-  ['P', 'Bahasa yang diputuskan mesin deterministik dalam waktu polinomial.', 'cc'],
-  [
-    'NP',
-    'Bahasa dengan sertifikat keanggotaan berukuran polinomial yang dapat diperiksa dalam waktu polinomial.',
-    'cc',
-  ],
-  [
-    'NP-hard',
-    'Setiap bahasa dalam NP dapat direduksi ke masalah ini melalui reduksi many-one waktu polinomial.',
-    'cc',
-  ],
-  ['NP-complete', 'Masalah keputusan yang berada di NP sekaligus NP-hard.', 'cc'],
-] as const;
-const englishDefinitions = [
-  'A set of strings over an alphabet.',
-  'A system of productions deriving strings from a start symbol.',
-  'Four grammatical families generate nested language classes.',
-  'A consistently right-linear or left-linear grammar.',
-  'Every production has exactly one nonterminal on its left.',
-  'In noncontracting form, a right side is at least as long as its left side, subject to a restricted start-symbol ε exception.',
-  'The left side contains a nonterminal. The right side may be empty.',
-  'Finite control recognizes exactly the regular languages.',
-  'Finite control with one stack. Nondeterministic PDAs recognize exactly the context-free languages.',
-  'Linear working space in input length. Nondeterministic LBAs recognize exactly the context-sensitive languages.',
-  'Finite control and a read/write head on a potentially unbounded tape.',
-  'A machine always halts and correctly decides membership.',
-  'All members are accepted in finite time. A nonmember may be rejected or run forever.',
-  'The study of algorithmically solvable problems and the limits of algorithms.',
-  'Resource usage as a function of input encoding length.',
-  'Languages decidable by deterministic machines in polynomial time.',
-  'Languages with polynomial-size membership certificates verifiable in polynomial time.',
-  'Every NP language reduces to this problem via a polynomial-time many-one reduction.',
-  'Decision problems that are both in NP and NP-hard.',
+type Kind = 'prerequisite' | 'inclusion' | 'generation' | 'recognition' | 'composition';
+interface Node {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  route: string;
+  fill: string;
+  note: [string, string];
+}
+const nodes: Node[] = [
+  {
+    id: 'lang',
+    label: 'Formal Language',
+    x: 120,
+    y: 60,
+    route: 'learn/understand/symbols',
+    fill: 'var(--paper)',
+    note: ['Himpunan string atas Σ.', 'A set of strings over Σ.'],
+  },
+  {
+    id: 'grammar',
+    label: 'Grammar',
+    x: 120,
+    y: 190,
+    route: 'learn/understand/grammar',
+    fill: 'var(--paper)',
+    note: ['G = (V, Σ, P, S).', 'G = (V, Σ, P, S).'],
+  },
+  {
+    id: 'csg',
+    label: 'CSG',
+    x: 380,
+    y: 190,
+    route: 'learn/understand/definition',
+    fill: 'var(--yellow)',
+    note: ['αAβ → αγβ, γ ≠ ε.', 'αAβ → αγβ, γ ≠ ε.'],
+  },
+  {
+    id: 'rules',
+    label: 'Production Rules',
+    x: 380,
+    y: 330,
+    route: 'learn/derive/anatomy',
+    fill: 'var(--green)',
+    note: ['Konteks dipertahankan; non-contracting.', 'Context preserved; noncontracting.'],
+  },
+  {
+    id: 'deriv',
+    label: 'Derivation',
+    x: 640,
+    y: 330,
+    route: 'learn/derive/walkthrough',
+    fill: 'var(--green)',
+    note: ['S ⇒* w, satu kemunculan per langkah.', 'S ⇒* w, one occurrence per step.'],
+  },
+  {
+    id: 'csl',
+    label: 'CSL',
+    x: 640,
+    y: 190,
+    route: 'learn/compare/hierarchy',
+    fill: 'var(--blue)',
+    note: ['Bahasa Type 1, misalnya aⁿbⁿcⁿ.', 'Type 1 languages, e.g. aⁿbⁿcⁿ.'],
+  },
+  {
+    id: 'lba',
+    label: 'LBA',
+    x: 640,
+    y: 60,
+    route: 'learn/recognize/what-is-lba',
+    fill: 'var(--purple)',
+    note: [
+      'Mesin Turing dengan pita sepanjang input.',
+      'A Turing machine with an input-length tape.',
+    ],
+  },
+  {
+    id: 'cfl',
+    label: 'CFL',
+    x: 880,
+    y: 190,
+    route: 'learn/compare/context-free',
+    fill: 'var(--paper)',
+    note: ['Type 2; dikenali PDA.', 'Type 2; recognised by PDAs.'],
+  },
+  {
+    id: 'reg',
+    label: 'REG',
+    x: 880,
+    y: 330,
+    route: 'learn/compare/regular',
+    fill: 'var(--paper)',
+    note: ['Type 3; dikenali FA.', 'Type 3; recognised by FAs.'],
+  },
 ];
-const englishRelations: Record<string, string> = {
-  'Prasyarat belajar': 'Learning prerequisite',
-  'Inklusi ketat kelas bahasa': 'Strict language-class inclusion',
-  'Ekuivalensi kelas bahasa': 'Equivalent language classes',
-  'Ekuivalensi kelas bahasa · NPDA': 'Equivalent language classes · NPDA',
-  'Ekuivalensi kelas bahasa · NLBA': 'Equivalent language classes · NLBA',
-  'Ekuivalensi kelas bahasa · pengenalan': 'Equivalent language classes · recognition',
-  'Hubungan konseptual': 'Conceptual relationship',
-  'Inklusi kelas · P ⊆ NP': 'Class inclusion · P ⊆ NP',
-  'Inklusi kelas': 'Class inclusion',
+const edges: { from: string; to: string; kind: Kind; label: [string, string] }[] = [
+  {
+    from: 'lang',
+    to: 'grammar',
+    kind: 'prerequisite',
+    label: ['dideskripsikan oleh', 'described by'],
+  },
+  {
+    from: 'grammar',
+    to: 'csg',
+    kind: 'prerequisite',
+    label: ['dibatasi menjadi', 'restricted to'],
+  },
+  { from: 'csg', to: 'rules', kind: 'composition', label: ['terdiri dari', 'consists of'] },
+  { from: 'rules', to: 'deriv', kind: 'prerequisite', label: ['diterapkan dalam', 'applied in'] },
+  { from: 'deriv', to: 'csl', kind: 'generation', label: ['membangkitkan', 'generates'] },
+  { from: 'lba', to: 'csl', kind: 'recognition', label: ['mengenali', 'recognises'] },
+  { from: 'cfl', to: 'csl', kind: 'inclusion', label: ['CFL ⊊ CSL', 'CFL ⊊ CSL'] },
+  { from: 'reg', to: 'cfl', kind: 'inclusion', label: ['REG ⊊ CFL', 'REG ⊊ CFL'] },
+];
+const kindStyle: Record<Kind, { dash?: string; name: [string, string] }> = {
+  prerequisite: { name: ['prasyarat', 'prerequisite'] },
+  composition: { dash: '2 5', name: ['komposisi', 'composition'] },
+  generation: { dash: '12 6', name: ['pembangkitan', 'generation'] },
+  recognition: { dash: '4 4', name: ['pengenalan', 'recognition'] },
+  inclusion: { dash: '1 0', name: ['inklusi ⊊', 'inclusion ⊊'] },
 };
-const relations: [number, number, string][] = [
-  [0, 1, 'Prasyarat belajar'],
-  [1, 2, 'Prasyarat belajar'],
-  [2, 3, 'Prasyarat belajar'],
-  [3, 4, 'Inklusi ketat kelas bahasa'],
-  [4, 5, 'Inklusi ketat kelas bahasa'],
-  [5, 6, 'Inklusi ketat kelas bahasa'],
-  [3, 7, 'Ekuivalensi kelas bahasa'],
-  [4, 8, 'Ekuivalensi kelas bahasa · NPDA'],
-  [5, 9, 'Ekuivalensi kelas bahasa · NLBA'],
-  [6, 10, 'Ekuivalensi kelas bahasa · pengenalan'],
-  [10, 11, 'Hubungan konseptual'],
-  [10, 12, 'Hubungan konseptual'],
-  [11, 12, 'Inklusi ketat kelas bahasa'],
-  [12, 13, 'Hubungan konseptual'],
-  [13, 14, 'Prasyarat belajar'],
-  [14, 15, 'Hubungan konseptual'],
-  [15, 16, 'Inklusi kelas · P ⊆ NP'],
-  [18, 16, 'Inklusi kelas'],
-  [18, 17, 'Inklusi kelas'],
-];
+const W = 150,
+  H = 56;
+
+/** Vertical edges carry the label beside the line; horizontal ones above it, wrapped onto two
+ * lines when the text would be wider than the gap between two nodes. */
+function EdgeLabel({
+  text,
+  vertical,
+  x,
+  y,
+}: {
+  text: string;
+  vertical: boolean;
+  x: number;
+  y: number;
+}) {
+  if (vertical)
+    return (
+      <text x={x + 10} y={y + 5} className="edge-label">
+        {text}
+      </text>
+    );
+  const cut = text.length > 10 ? text.lastIndexOf(' ') : -1;
+  const lines = cut > 0 ? [text.slice(0, cut), text.slice(cut + 1)] : [text];
+  return (
+    <text x={x} y={y - 10 - 15 * (lines.length - 1)} textAnchor="middle" className="edge-label">
+      {lines.map((line, i) => (
+        <tspan key={i} x={x} dy={i ? 15 : 0}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+function anchor(a: Node, b: Node) {
+  const dx = b.x - a.x,
+    dy = b.y - a.y;
+  const s = Math.min(Math.abs((W / 2 + 6) / (dx || 1e-9)), Math.abs((H / 2 + 6) / (dy || 1e-9)));
+  return [a.x + dx * s, a.y + dy * s] as const;
+}
+
 export function ConceptMap() {
   const tr = useTranslation();
-  const [selected, select] = useState(0);
-  const concepts = baseConcepts.map(
-    ([title, desc, module], i) =>
-      [
-        tr(title, i === 0 ? 'Formal language' : i === 2 ? 'Chomsky hierarchy' : title),
-        tr(desc, englishDefinitions[i]!),
-        module,
-      ] as const,
-  );
-  const concept = concepts[selected]!;
+  const m = useId();
+  const [focus, setFocus] = useState<string | null>(null);
+  const node = (id: string) => nodes.find((n) => n.id === id)!;
   return (
     <>
       <header className="pagehead">
-        <div className="eyebrow">05 / Computation map</div>
-        <h1>The computation map.</h1>
+        <div className="eyebrow">05 / {tr('Peta konsep', 'Concept map')}</div>
+        <h1>{tr('Dari bahasa ke mesin.', 'From language to machine.')}</h1>
         <p>
           {tr(
-            'Pilih konsep untuk melihat definisi dan arah hubungannya.',
-            'Select a concept to examine its definition and the direction of its relationships.',
+            'Bagaimana konsep Context-Sensitive Grammar saling berhubungan. Jenis garis membedakan prasyarat, komposisi, pembangkitan, pengenalan, dan inklusi kelas bahasa.',
+            'How the concepts around context-sensitive grammars connect. Line styles distinguish prerequisite, composition, generation, recognition and class inclusion.',
           )}
         </p>
       </header>
-      <div className="study-layout">
-        <nav className="sidebox" aria-label={tr('Konsep', 'Concepts')}>
-          {concepts.map(([name], i) => (
-            <button
-              className="btn"
-              key={name}
-              aria-pressed={i === selected}
-              onClick={() => select(i)}
-            >
-              {name}
-            </button>
-          ))}
-        </nav>
-        <article className="article" aria-live="polite">
-          <h2>{concept[0]}</h2>
-          <p>{concept[1]}</p>
-          <a className="btn primary" href={'#/learn/' + concept[2]}>
-            {tr('Baca modul terkait', 'Read related module')}
-          </a>
-          <h2>{tr('Relasi konsep', 'Concept relationships')}</h2>
-          <ul>
-            {relations
-              .filter(([from, to]) => from === selected || to === selected)
-              .map(([from, to, label]) => (
-                <li key={from + '-' + to}>
-                  <strong>{tr(label, englishRelations[label]!)}</strong>
-                  <p>
-                    {concepts[from]![0]} → {concepts[to]![0]}
-                  </p>
-                  <button className="btn" onClick={() => select(from === selected ? to : from)}>
-                    {tr('Jelajahi ', 'Explore ')}
-                    {concepts[from === selected ? to : from]![0]}
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </article>
+      <div className="map-legend">
+        {(Object.keys(kindStyle) as Kind[]).map((k) => (
+          <span key={k} className={'legend-' + k}>
+            <svg width="40" height="10" aria-hidden="true">
+              <line
+                x1="0"
+                y1="5"
+                x2="40"
+                y2="5"
+                stroke="currentColor"
+                strokeWidth={k === 'inclusion' ? 5 : 2.5}
+                strokeDasharray={kindStyle[k].dash}
+              />
+            </svg>
+            {tr(...kindStyle[k].name)}
+          </span>
+        ))}
       </div>
+      <div
+        className="map-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={tr('Diagram peta konsep', 'Concept map diagram')}
+      >
+        <svg className="concept-map" viewBox="0 0 1000 400" role="group" aria-labelledby={m + 't'}>
+          <title id={m + 't'}>
+            {tr('Peta konsep Context-Sensitive Grammar', 'Context-sensitive grammar concept map')}
+          </title>
+          <defs>
+            <marker
+              id={m}
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerUnits="userSpaceOnUse"
+              markerWidth="14"
+              markerHeight="14"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" />
+            </marker>
+          </defs>
+          {edges.map((e) => {
+            const a = node(e.from),
+              b = node(e.to);
+            const [x1, y1] = anchor(a, b),
+              [x2, y2] = anchor(b, a);
+            const dim = focus && focus !== e.from && focus !== e.to;
+            return (
+              <g key={e.from + e.to} className={'edge edge-' + e.kind + (dim ? ' dim' : '')}>
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  strokeWidth={e.kind === 'inclusion' ? 5 : 2.5}
+                  strokeDasharray={kindStyle[e.kind].dash}
+                  markerEnd={'url(#' + m + ')'}
+                />
+                <EdgeLabel
+                  text={tr(...e.label)}
+                  vertical={x1 === x2}
+                  x={(x1 + x2) / 2}
+                  y={(y1 + y2) / 2}
+                />
+              </g>
+            );
+          })}
+          {nodes.map((n) => (
+            <a
+              key={n.id}
+              href={href(n.route)}
+              onMouseEnter={() => setFocus(n.id)}
+              onMouseLeave={() => setFocus(null)}
+              onFocus={() => setFocus(n.id)}
+              onBlur={() => setFocus(null)}
+              className={'map-node' + (focus && focus !== n.id ? ' dim' : '')}
+            >
+              <rect
+                x={n.x - W / 2 + 5}
+                y={n.y - H / 2 + 5}
+                width={W}
+                height={H}
+                fill="var(--ink)"
+              />
+              <rect
+                x={n.x - W / 2}
+                y={n.y - H / 2}
+                width={W}
+                height={H}
+                fill={n.fill}
+                stroke="var(--ink)"
+                strokeWidth="2.5"
+              />
+              <text x={n.x} y={n.y + 6} textAnchor="middle" className="node-label">
+                {n.label}
+              </text>
+            </a>
+          ))}
+        </svg>
+      </div>
+      <section className="section" aria-labelledby="map-list">
+        <h2 id="map-list">{tr('Hubungan dalam teks', 'Relationships as text')}</h2>
+        <ul className="map-text">
+          {edges.map((e) => (
+            <li key={e.from + e.to}>
+              <a href={href(node(e.from).route)}>{node(e.from).label}</a> — {tr(...e.label)} (
+              {tr(...kindStyle[e.kind].name)}) →{' '}
+              <a href={href(node(e.to).route)}>{node(e.to).label}</a>
+            </li>
+          ))}
+        </ul>
+        <dl className="glossary">
+          {nodes.map((n) => (
+            <div key={n.id}>
+              <dt>{n.label}</dt>
+              <dd>{tr(...n.note)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </>
   );
 }

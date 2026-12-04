@@ -14,3 +14,6 @@ Neo-Brutalism + Manga + Scientific Laboratory. Hero editorial THINK / BEYOND / C
 
 ## Gate
 Tidak ada desain baru, halaman kosong atau tombol palsu. Tidak ada horizontal overflow tak disengaja; tape/transition table boleh scroll dalam container. Tidak ada teks terpotong, panel saling menutupi, atau ilustrasi mekanis rusak. Semua link/navigasi benar.
+
+## Pembaruan cakupan CSG (4 Desember 2026)
+Atas keputusan pengguna, teks hero menjadi CONTEXT / CHANGES / EVERYTHING. dan ilustrasi komputer yang sama diberi overlay SVG bertema CSG (gelembung, layar, pita, catatan). Palet, tipografi, border, shadow, halftone dan komposisi tidak berubah. Bukti geometri dan screenshot: `docs/VISUAL_VALIDATION.md`.

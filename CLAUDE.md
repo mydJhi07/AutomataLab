@@ -6,7 +6,7 @@
 - Desain sudah disetujui: jangan membuat alternatif, jangan ganti hero, palet, tipografi, komposisi editorial, manga, border atau solid shadow tanpa permintaan. Perbaikan aksesibilitas dan responsivitas boleh dengan bukti sebelum/sesudah.
 
 ## Batas proyek
-React + TypeScript + Vite, statis, GitHub Pages. Satu video YouTube untuk 4 modul; timestamps opsional; satu portofolio. Tanpa server, database, auth, admin, API AI, analytics pihak ketiga. Preferensi lokal, jangan simpan data pribadi. Semua link kosong tampil sebagai status jujur, tidak ada identitas, video, nilai atau URL fiktif.
+Cakupan sejak 4 Desember 2026: hanya Context-Sensitive Grammar (4 bab: understand, compare, derive, recognize), lihat `docs/PROJECT_SPECIFICATION.md`. Hero CSG ("CONTEXT CHANGES EVERYTHING.") adalah keputusan pengguna, bukan redesign. React + TypeScript + Vite, statis, GitHub Pages. Satu video YouTube untuk seluruh kursus; timestamps per bab opsional; satu portofolio. Tanpa server, database, auth, admin, API AI, analytics pihak ketiga. Preferensi lokal, jangan simpan data pribadi. Semua link kosong tampil sebagai status jujur, tidak ada identitas, video, nilai atau URL fiktif.
 
 ## Cara bekerja
 1. Audit keadaan aktual repo, file dan dependensi sebelum mengedit. Gunakan Git diff, jangan overwrite perubahan pengguna. Jangan menghapus file penting, jangan melakukan reset destruktif.
@@ -17,4 +17,4 @@ React + TypeScript + Vite, statis, GitHub Pages. Satu video YouTube untuk 4 modu
 6. Update `docs/STATUS.md` dan `docs/DECISIONS.md` setelah setiap batch. Laporkan file, tes, hasil, risiko, blocker, langkah pengguna. Jangan commit/push/deploy tanpa instruksi pengguna; jangan memasang layanan eksternal.
 
 ## Definition of done akhir
-Semua pertanyaan asli terjawab; 64 submateri yang benar-benar berisi materi, 10 lab berfungsi sesuai lingkup, 80 soal dengan pembahasan, bilingual setara, satu video dan portofolio valid setelah URL diberikan. Tidak ada regresi visual dari Refined, no unexpected horizontal overflow 320–1440, validasi rute hash di GitHub Pages, build dan tes lulus. Ukur Lighthouse pada kondisi yang dilaporkan, target ≥90, bukan jaminan.
+Empat pertanyaan CSG terjawab; 27 bagian yang benar-benar berisi materi, 4 lab berfungsi sesuai lingkup, 40–60 soal dengan pembahasan (saat ini 48) dan pembuktian berrubrik, bilingual setara, satu video dan portofolio valid setelah URL diberikan. Tidak ada regresi visual dari Refined, no unexpected horizontal overflow 320–1440, validasi rute hash di GitHub Pages, build dan tes lulus. Ukur Lighthouse pada kondisi yang dilaporkan, target ≥90, bukan jaminan.

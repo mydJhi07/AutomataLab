@@ -44,3 +44,29 @@ Empat latihan pembuktian tambahan tersedia pada indeks Practice. Setiap modul me
 ## Verifikasi build lokal 4 Desember 2026
 
 PASS untuk build produksi, ESLint, Prettier, TypeScript, 19 tes Node dan 7 tes Vitest. Pada build ini Playwright memverifikasi 80 soal Inggris, persistensi nilai setelah refresh, pergantian bahasa, pencocokan empat pasangan, pengurutan derivasi dan delapan rute Inggris. Label aksesibel pilihan pasangan diperbaiki di GuidedExercises.tsx. Lighthouse mencatat 97/100/100/100 dan axe mencatat nol temuan pada sebelas rute yang dipindai. Bukti pengukuran berada dalam PERFORMANCE.json dan ACCESSIBILITY.json. Gate rilis PARTIAL. Review akademis per contoh dan soal, inspeksi visual per rute, dan uji pembaca layar manual masih terbuka. Publikasi NOT_RUN.
+
+## 4 Desember 2026 — transformasi CSG selesai lokal
+
+Status: **RELEASE_READY_LOCAL** (branch `refactor/csg-only`, belum di-commit, belum dipublikasikan).
+
+| Gate | Status | Bukti |
+|---|---|---|
+| Cakupan hanya CSG, rute lama ditangani | PASS | app.test.ts, home.browser.mjs |
+| 4 bab, 27 bagian bilingual | PASS | app.test.ts, reader.browser.mjs |
+| 4 lab | PASS | engines.test.ts, labs.browser.mjs |
+| 48 soal + asesmen akhir + 4 pembuktian | PASS | app.test.ts, practice.browser.mjs |
+| `npm run verify` | PASS | 6 tes fondasi, 51 tes Vitest, lint, format, typecheck |
+| `npm run build` | PASS | chunk utama 126 kB gzip |
+| `npm run test:browser` | PASS | 25/25; tanpa overflow 320–1920 pada 20 rute |
+| axe terang + gelap | PASS | 0 pelanggaran, 32 pemindaian |
+| Lighthouse beranda (mobile simulasi) | PASS terhadap target | run terakhir 96/94/96 (median 96), sebelumnya 92/97/94; A11y/BP/SEO 100 |
+| `npm audit` | PASS | 0 kerentanan |
+| Hash referensi | PASS | 4d5576d1…f447 |
+| Self-review akademis, UX, QA | PASS dengan catatan | SELF_REVIEW.md |
+| Telaah dosen / pembaca layar / perangkat fisik | MANUAL_PENDING / NOT_RUN | KNOWN_LIMITATIONS.md |
+| Video, portofolio, repository | MANUAL_PENDING | URL belum diberikan pemilik |
+| Push, CI GitHub, Pages | NOT_RUN | Menunggu persetujuan eksplisit |
+
+Langkah pemilik: tinjau `git status`/`git diff`, isi `web/src/config/site.ts` bila ada URL, lalu putuskan commit, push dan deploy (docs/DEPLOYMENT.md).
+
+Pembaruan (D21): teks dekoratif yang diminta pengguna dihapus. Setelah perubahan: `npm run verify` PASS (6 + 51 tes), build PASS, `npm run test:browser` 25/25 PASS, axe 0 pelanggaran (32 pemindaian), Lighthouse beranda 96/100/100/100.

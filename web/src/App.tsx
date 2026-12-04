@@ -1,6 +1,15 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLanguage } from './config/language';
 import { Presentation } from './components/Presentation';
-const Lesson = lazy(() => import('./components/Lesson').then((m) => ({ default: m.Lesson })));
+import { Home } from './components/Home';
+import { About, Portfolio, Resources, Video } from './components/ReferencePages';
+import { chapterById, labById } from './content/curriculum';
+import { href, parseRoute, type Route } from './routes';
+import './styles/editorial.css';
+import './styles/csg.css';
+
+const Learn = lazy(() => import('./components/Learn').then((m) => ({ default: m.Learn })));
+const Chapter = lazy(() => import('./components/Chapter').then((m) => ({ default: m.Chapter })));
 const Laboratory = lazy(() =>
   import('./components/Laboratory').then((m) => ({ default: m.Laboratory })),
 );
@@ -8,23 +17,53 @@ const Practice = lazy(() => import('./components/Practice').then((m) => ({ defau
 const ConceptMap = lazy(() =>
   import('./components/ConceptMap').then((m) => ({ default: m.ConceptMap })),
 );
-import { About, Portfolio, Resources, Video } from './components/ReferencePages';
-const Learn = lazy(() => import('./components/Learn').then((m) => ({ default: m.Learn })));
-import { useEffect, useRef, useState } from 'react';
-import { Home, preview } from './components/Home';
-import { lazy, Suspense } from 'react';
-import './styles/editorial.css';
 
 const nav = [
   ['', 'Home'],
   ['learn', 'Learn'],
   ['lab', 'Laboratory'],
-  ['videos', 'Video'],
   ['practice', 'Practice'],
-  ['map', 'Map'],
+  ['videos', 'Video'],
   ['resources', 'Resources'],
   ['about', 'About'],
 ] as const;
+const navPage = (r: Route) =>
+  r.page === 'chapter' ? 'learn' : r.page === 'map' ? 'resources' : r.page === 'home' ? '' : r.page;
+
+function Removed({ topic }: { topic: string }) {
+  const [english] = useLanguage();
+  const tr = (a: string, b: string) => (english ? b : a);
+  const what =
+    topic === 'ug'
+      ? 'Unrestricted Grammar'
+      : topic === 'tm'
+        ? 'Turing Machine'
+        : topic === 'cc'
+          ? 'Computational Complexity'
+          : tr('Lab ini', 'This lab');
+  return (
+    <section className="pagehead notice">
+      <div className="eyebrow">{tr('Cakupan diperbarui', 'Scope updated')}</div>
+      <h1>{tr('Materi ini telah dipensiunkan.', 'This material has been retired.')}</h1>
+      <p>
+        {tr(
+          what +
+            ' tidak lagi menjadi bagian dari AutomataLab. Situs ini kini berfokus penuh pada Context-Sensitive Grammar. Mesin Turing tetap dibahas sekilas sebagai dasar Linear Bounded Automaton.',
+          what +
+            ' is no longer part of AutomataLab. The site now focuses entirely on context-sensitive grammars. Turing machines are still introduced briefly as the basis of linear bounded automata.',
+        )}
+      </p>
+      <div className="row">
+        <a className="btn primary" href={href('learn')}>
+          {tr('Buka empat bab CSG', 'Open the four CSG chapters')}
+        </a>
+        <a className="btn" href={href('learn/recognize/what-is-lba')}>
+          {tr('Mesin Turing → LBA', 'Turing machine → LBA')}
+        </a>
+      </div>
+    </section>
+  );
+}
 function SearchTitle({ title, query }: { title: string; query: string }) {
   const term = query.trim();
   const start = title.toLowerCase().indexOf(term.toLowerCase());
@@ -58,24 +97,39 @@ export default function App() {
       setHash(location.hash);
       setMenu(false);
       dialog.current?.close();
-      window.scrollTo(0, 0);
+      if (!/^#\/(learn\/[^/]+\/|resources\/)/.test(location.hash)) window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
-  const [page, chapter, topic] = hash.replace(/^#\/?/, '').split('/');
+  const { route, redirect } = parseRoute(hash);
   useEffect(() => {
-    const label = nav.find(([route]) => route === page)?.[1];
-    document.title = page
-      ? [
-          topic ? chapter + ' · ' + topic : chapter,
-          label ?? (english ? 'Page not found' : 'Halaman tidak ditemukan'),
-          'AutomataLab',
-        ]
-          .filter(Boolean)
-          .join(' | ')
-      : 'AutomataLab | Understand the Logic Behind Computation.';
-  }, [page, chapter, topic, english]);
+    if (redirect && redirect !== location.hash) history.replaceState(null, '', redirect);
+  }, [redirect]);
+  const page = navPage(route);
+  useEffect(() => {
+    const t = (pair: readonly [string, string]) => pair[english ? 1 : 0];
+    const label =
+      route.page === 'chapter'
+        ? t(chapterById(route.chapter)!.title)
+        : route.page === 'lab' && route.lab
+          ? t(labById(route.lab)!.title)
+          : route.page === 'notfound'
+            ? english
+              ? 'Page not found'
+              : 'Halaman tidak ditemukan'
+            : route.page === 'removed'
+              ? english
+                ? 'Retired material'
+                : 'Materi dipensiunkan'
+              : route.page === 'map'
+                ? 'Concept map'
+                : nav.find(([r]) => r === page)?.[1];
+    document.title =
+      route.page === 'home'
+        ? 'AutomataLab | Context-Sensitive Grammar'
+        : [label, 'AutomataLab'].filter(Boolean).join(' | ');
+  }, [route, page, english]);
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -121,7 +175,6 @@ export default function App() {
       <header className="mast">
         <div className="topline">
           <div className="wrap">
-            <span>F.L.A. / FIELD NOTES IN COMPUTER SCIENCE</span>
             <select
               aria-label="Bahasa / Language"
               className="language-choice"
@@ -131,7 +184,6 @@ export default function App() {
               <option value="id">ID</option>
               <option value="en">EN</option>
             </select>
-            <span>VOL. 01 — THEORY OF COMPUTATION ◆ OPEN ACCESS</span>
           </div>
         </div>
         <nav className="wrap nav" aria-label={english ? 'Main navigation' : 'Navigasi utama'}>
@@ -141,7 +193,7 @@ export default function App() {
               <a
                 key={route}
                 className={route === page ? 'active' : ''}
-                href={route ? preview(route) : '#/'}
+                href={route ? href(route) : '#/'}
                 onClick={() => setMenu(false)}
               >
                 {title}
@@ -181,41 +233,49 @@ export default function App() {
       </header>
       <main id="app" tabIndex={-1} className="wrap">
         <Suspense fallback={<p role="status">Memuat halaman…</p>}>
-          {page === 'learn' && chapter && topic ? (
-            <Lesson module={chapter} key={chapter + '-' + topic} number={Number(topic)} />
-          ) : page === 'learn' ? (
-            <Learn key={chapter} id={chapter} />
-          ) : page === 'lab' ? (
-            <Laboratory key={chapter} id={chapter} />
-          ) : page === 'practice' ? (
-            <Practice key={chapter} id={chapter} />
-          ) : page === 'map' ? (
-            <ConceptMap />
-          ) : page === 'about' ? (
-            <About />
-          ) : page === 'resources' ? (
-            <Resources />
-          ) : page === 'videos' ? (
-            <Video />
-          ) : page ? (
-            <section className="pagehead">
-              <h1>{english ? 'Page not found' : 'Halaman tidak ditemukan'}</h1>
-              <a href="#/">{english ? 'Back to home' : 'Kembali ke beranda'}</a>
-            </section>
-          ) : (
+          {route.page === 'home' ? (
             <Home />
+          ) : route.page === 'learn' ? (
+            <Learn />
+          ) : route.page === 'chapter' ? (
+            <Chapter
+              key={route.chapter}
+              chapter={chapterById(route.chapter)!}
+              section={route.section}
+            />
+          ) : route.page === 'lab' ? (
+            <Laboratory key={route.lab ?? ''} id={route.lab} />
+          ) : route.page === 'practice' ? (
+            <Practice key={route.set ?? ''} id={route.set} />
+          ) : route.page === 'map' ? (
+            <ConceptMap />
+          ) : route.page === 'about' ? (
+            <About />
+          ) : route.page === 'resources' ? (
+            <Resources anchor={route.anchor} />
+          ) : route.page === 'videos' ? (
+            <Video />
+          ) : route.page === 'removed' ? (
+            <Removed topic={route.topic} />
+          ) : (
+            <section className="pagehead">
+              <div className="eyebrow">404</div>
+              <h1>{english ? 'Page not found' : 'Halaman tidak ditemukan'}</h1>
+              <p>
+                <a href="#/">{english ? 'Back to home' : 'Kembali ke beranda'}</a> ·{' '}
+                <a href={href('learn')}>{english ? 'All chapters' : 'Semua bab'}</a>
+              </p>
+            </section>
           )}
         </Suspense>
-        {['learn', 'lab', 'map', 'practice'].includes(page ?? '') && <Presentation route={hash} />}
+        {['chapter', 'lab', 'map', 'practice'].includes(route.page) && (
+          <Presentation route={hash} />
+        )}
       </main>
       <footer className="footer">
         <div className="wrap">
           <Brand />
-          <p>Understand the Logic Behind Computation.</p>
           <div className="footer-links">
-            <a href={preview('about')} className="micro">
-              About & Credits ↗
-            </a>
             <Portfolio />
           </div>
         </div>
@@ -242,7 +302,7 @@ export default function App() {
         aria-labelledby="search-title"
       >
         <div className="row between">
-          <h2 id="search-title">{english ? 'Search lessons' : 'Cari materi'}</h2>
+          <h2 id="search-title">{english ? 'Search' : 'Cari'}</h2>
           <button
             className="iconbtn"
             aria-label={english ? 'Close' : 'Tutup'}
@@ -262,7 +322,7 @@ export default function App() {
           {results.length ? (
             results.map((x) => (
               <a
-                href={preview(x.route)}
+                href={href(x.route)}
                 key={x.route + '-' + x.title}
                 onClick={() => dialog.current?.close()}
               >

@@ -1,3 +1,3 @@
-# Workers (Phase 07–08)
+# Workers
 
-Gunakan untuk run/pencarian berat. Batas sumber daya, cancel dan run IDs agar hasil lama tidak menimpa state reset. Belum diimplementasikan.
+`membership.worker.ts` menjalankan `searchMembership` (engine murni di `src/engines/membership.ts`) di luar thread utama. UI mengirim `{ id, grammar, target, maxNodes }`; setiap respons membawa `id` yang sama sehingga hasil run lama diabaikan setelah reset atau cancel. Cancel dilakukan dengan `worker.terminate()`.

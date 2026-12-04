@@ -19,11 +19,10 @@ test('baseline retains major navigation', () => {
   for (const route of ['learn', 'lab', 'videos', 'practice', 'map', 'resources', 'about'])
     assert.ok(prototype.includes('href="#/' + route + '"'), route);
 });
-test('React site config remains static and empty by default', () => {
+test('React site config is static: owner links are empty or HTTPS', () => {
   const config = read('web/src/config/site.ts');
-  assert.match(config, /youtubeUrl: ''/);
-  assert.match(config, /portfolioUrl: ''/);
-  assert.match(config, /repositoryUrl: ''/);
+  for (const key of ['youtubeUrl', 'portfolioUrl', 'repositoryUrl'])
+    assert.match(config, new RegExp(key + ": '(https://[^'\\s]+)?'"), key);
 });
 test('static relative base and release approval workflow', () => {
   assert.match(read('web/vite.config.ts'), /base: '\.\/'/);

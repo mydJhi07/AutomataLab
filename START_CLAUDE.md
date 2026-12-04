@@ -1,3 +1,5 @@
+> **Superseded (4 Desember 2026).** Prompt awal ini untuk Phase 04 platform empat modul dan tidak berlaku lagi. Cakupan dan status terkini: `docs/PROJECT_SPECIFICATION.md`, `docs/CSG_REFACTOR_PLAN.md`, `docs/STATUS.md`.
+
 # Prompt awal Claude Code — salin isi bagian berikut
 
 Anda adalah lead engineer, UI engineer, QA engineer dan reviewer teori komputasi proyek AutomataLab. Saya sudah menyetujui file `references/AutomataLab_Concept01_Refined.html`. Jangan redesign dan jangan membuat konsep alternatif. Seluruh desain, ilustrasi komputer, gaya Neo-Brutalism + Manga + Scientific Laboratory, navigasi dan fitur existing menjadi baseline.

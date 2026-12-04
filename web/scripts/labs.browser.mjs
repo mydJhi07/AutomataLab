@@ -1,88 +1,114 @@
-import assert from 'node:assert/strict';
+// The four labs run their real engines in the browser.
 import { chromium } from 'playwright';
-const base = process.env.AUTOMATALAB_PREVIEW || 'http://127.0.0.1:4173/AutomataLab/';
+import assert from 'node:assert/strict';
+
+const origin = process.env.AUTOMATALAB_PREVIEW || 'http://127.0.0.1:4173/AutomataLab/';
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' });
 try {
-  const page = await browser.newPage(),
-    errors = [];
+  const page = await browser.newPage({
+    reducedMotion: 'reduce',
+    viewport: { width: 1280, height: 900 },
+  });
+  const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const visit = (id) => page.goto(base + '#/lab/' + id);
-  const button = (name) => page.getByRole('button', { name, exact: true });
-  for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 960 });
-    for (const id of [
-      'analyzer',
-      'derive',
-      'tm',
-      'lba',
-      'halting',
-      'turingtest',
-      'complexity',
-      'tsp',
-      'subset',
-      'color',
-    ]) {
-      await visit(id);
-      await page.locator('.lab-panel').waitFor();
-      assert.ok(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        'Overflow ' + width + ' ' + id,
-      );
-    }
-  }
-  await visit('tm');
-  await button('Step').click();
-  await page.getByRole('status').filter({ hasText: 'Langkah 1' }).waitFor();
-  await button('Undo').click();
-  await page.getByRole('status').filter({ hasText: 'Langkah 0' }).waitFor();
-  await button('Run').click();
-  await page.getByRole('status').filter({ hasText: 'Accepted' }).waitFor();
-  await visit('lba');
-  await page.getByLabel('Input pita').fill('abc');
-  await page.getByLabel('Jeda per langkah').selectOption('20');
-  await button('Run').click();
-  await page.getByRole('status').filter({ hasText: 'Accepted' }).waitFor();
-  await visit('halting');
-  await page.getByLabel('Preset mesin').selectOption('Repeated configuration');
-  await button('Step').click();
-  await page.getByRole('status').filter({ hasText: 'Proven loop' }).waitFor();
-  await visit('subset');
-  await button('Cari subset').click();
-  await page.getByRole('status').filter({ hasText: 'Ditemukan' }).waitFor();
-  await visit('color');
-  for (let i = 1; i <= 3; i++) await page.getByLabel('Simpul ' + i).selectOption(String(i));
-  await page.getByRole('status').filter({ hasText: 'Pewarnaan sah' }).waitFor();
-  await visit('complexity');
-  await page.getByRole('slider').fill('10');
-  await page.getByRole('cell', { name: '3.628.800', exact: true }).waitFor();
-  await visit('tsp');
-  await button('Tambah kota').click();
-  await button('Hapus kota terakhir').click();
-  await button('Tampilkan nearest-neighbor').click();
-  await page.getByText(/^Tur greedy:/).waitFor();
-  await visit('turingtest');
-  await button('Peserta A').click();
-  await page.getByRole('status').filter({ hasText: 'Anda memilih A' }).waitFor();
-  await visit('tm');
-  await page.getByText('Diagram state dan tabel transisi', { exact: true }).click();
-  await page.getByRole('button', { name: 'Jelajahi state accept' }).click();
-  await page.getByText('Transisi dari accept', { exact: true }).waitFor();
-  await button('Mode presentasi').click();
-  await button('Bagian berikutnya').click();
-  await button('Step').click();
-  await page.getByRole('status').filter({ hasText: 'Langkah 1' }).waitFor();
-  await page.keyboard.press('Escape');
-  await button('Mode presentasi').waitFor();
-  await page.goto(base + '#/practice');
-  for (const i of [0, 1, 2, 3]) {
-    await page.getByLabel('Pilih pembuktian').selectOption(String(i));
-    await page.getByLabel('Argumen Anda').fill('Hipotesis dan langkah pembuktian');
-    await button('Tinjau rubrik dan solusi').click();
-    await page.getByRole('heading', { name: 'Contoh penyelesaian' }).waitFor();
-    assert.equal(await page.locator('.note input[type=checkbox]').count(), 3);
-  }
+
+  // 01 Analyzer.
+  await page.goto(origin + '#/lab/analyzer');
+  const table = page.locator('.rule-table');
+  await table.locator('tbody tr').first().waitFor();
+  assert.equal(await table.locator('tbody tr').count(), 7);
+  await table.locator('tr.warn').getByText('CB → BC').waitFor();
+  await page.getByText('Type 1 · context-sensitive / non-contracting').waitFor();
+  await page.getByLabel('Contoh grammar').selectOption('type0');
+  await table.locator('tr.bad').first().waitFor();
+  await page.getByText('Type 0 · unrestricted', { exact: false }).waitFor();
+  await page.getByLabel('Produksi', { exact: false }).fill('S → aS\nS → ε');
+  await page.getByText('S → ε tidak diizinkan karena S muncul di sisi kanan.').waitFor();
+  await page.getByLabel('Produksi', { exact: false }).fill('S → → a');
+  await page.getByRole('alert').getByText('Baris 1: Gunakan satu panah per baris.').waitFor();
+  console.log('PASS analyzer: contextual/noncontracting/ε exception/errors');
+
+  // 02 Derivation studio: derive aabbcc by clicking real moves.
+  await page.goto(origin + '#/lab/derive');
+  const apply = (rule, pos) =>
+    page.getByRole('button', { name: `Terapkan ${rule} di posisi ${pos}` }).click();
+  await apply('S → aSBC', 1);
+  await apply('S → aBC', 2);
+  await page.getByRole('button', { name: 'Terapkan CB → BC di posisi 4' }).hover();
+  assert.equal(await page.locator('.form-stage .tile.role-whole').count(), 2);
+  await apply('CB → BC', 4);
+  await apply('aB → ab', 2);
+  await page.getByRole('button', { name: '↶ Undo' }).click();
+  await apply('aB → ab', 2);
+  await apply('bB → bb', 3);
+  await apply('bC → bc', 4);
+  await apply('cC → cc', 5);
+  await page.getByText('Target tercapai', { exact: false }).waitFor();
+  assert.equal(await page.locator('.derivation-history li').count(), 8);
+  await page.getByRole('button', { name: '↺ Reset' }).click();
+  await apply('S → aSBC', 1);
+  await apply('S → aBC', 2);
+  await apply('aB → ab', 2);
+  await apply('bC → bc', 3);
+  await page.getByText('Jalan buntu', { exact: false }).waitFor();
+  console.log('PASS derivation studio: highlight, undo, target, dead end');
+
+  // 03 LBA simulator.
+  await page.goto(origin + '#/lab/lba');
+  const status = page.locator('.stat').filter({ hasText: 'Status' });
+  await page.getByRole('button', { name: 'Langkah →' }).click();
+  await page
+    .locator('.stat')
+    .filter({ hasText: 'Langkah' })
+    .getByText('1', { exact: true })
+    .waitFor();
+  await page.getByRole('button', { name: '↶ Undo' }).click();
+  await page.getByRole('button', { name: 'Sampai selesai ⇥' }).click();
+  await status.getByText('ACCEPT').waitFor();
+  assert.equal(
+    await page
+      .locator('.tcell')
+      .allInnerTexts()
+      .then((c) => c.map((x) => x.split('\n').at(-1)).join('')),
+    '⊢XXYYZZ⊣',
+  );
+  await page.getByRole('button', { name: 'aabcc' }).click();
+  await page.getByRole('button', { name: 'Sampai selesai ⇥' }).click();
+  await status.getByText('REJECT').waitFor();
+  await page.getByText('Tidak ada b tersisa', { exact: false }).waitFor();
+  await page.getByRole('button', { name: 'ε' }).click();
+  await page.getByRole('button', { name: 'Sampai selesai ⇥' }).click();
+  await status.getByText('REJECT').waitFor();
+  await page.getByLabel('Input atas {a, b, c}').fill('abd');
+  await page.getByRole('alert').getByText('Input memuat simbol di luar alfabet.').waitFor();
+  await page.getByLabel('Input atas {a, b, c}').fill('aaaaaaaabbbbbbbbcccccccc');
+  await page.getByLabel('Batas langkah').selectOption('100');
+  await page.getByRole('button', { name: 'Sampai selesai ⇥' }).click();
+  await status.getByText('Batas langkah tercapai (bukan penolakan)').waitFor();
+  await page.getByLabel('Input atas {a, b, c}').fill('abc');
+  await page.getByLabel('Kecepatan').selectOption('90');
+  await page.getByRole('button', { name: 'Jalankan' }).click();
+  await status.getByText('ACCEPT').waitFor({ timeout: 15000 });
+  console.log('PASS LBA: step, undo, accept, reject reason, ε, invalid input, limit, run');
+
+  // 04 Membership explorer (Web Worker).
+  await page.goto(origin + '#/lab/membership');
+  await page.getByRole('button', { name: 'Cari derivasi' }).click();
+  await page.locator('.verdict-card.v-accept').waitFor({ timeout: 30000 });
+  assert.equal(await page.locator('.verdict-card .derivation-history li').count(), 8);
+  await page.getByLabel('String w', { exact: false }).fill('aabbc');
+  await page.getByRole('button', { name: 'Cari derivasi' }).click();
+  await page.locator('.verdict-card.v-reject').waitFor({ timeout: 30000 });
+  await page.getByLabel('Contoh grammar').selectOption('type0');
+  await page.getByLabel('String w', { exact: false }).fill('aa');
+  await page.getByRole('button', { name: 'Cari derivasi' }).click();
+  await page.locator('.verdict-card.v-unknown').waitFor({ timeout: 30000 });
+  await page.getByLabel('Contoh grammar').selectOption('abc');
+  await page.getByLabel('String w', { exact: false }).fill('abx');
+  await page.getByRole('button', { name: 'Cari derivasi' }).click();
+  await page.getByRole('alert').getByText('Target hanya boleh memuat simbol terminal.').waitFor();
+  console.log('PASS membership: ACCEPT, REJECT (noncontracting), UNKNOWN (Type 0), input error');
   assert.deepEqual(errors, []);
-  console.log('PASS 70 viewport/route checks and eight interactive lab flows.');
 } finally {
   await browser.close();
 }

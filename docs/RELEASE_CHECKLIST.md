@@ -1,15 +1,16 @@
-# Checklist rilis
+# Checklist rilis — transformasi CSG
 
-- [x] Build produksi berbasis Vite, aset lokal dan base relatif.
-- [x] Jalankan tes fondasi, engine dan TypeScript.
-- [x] Jalankan pengujian browser pada subpath dengan refresh rute.
-- [x] Uji input mesin, batas langkah, konfigurasi invalid dan sertifikat.
-- [x] Ukur Lighthouse dan jalankan pemindaian axe.
-- [x] Pastikan prototipe referensi berada di luar dist.
-- [ ] Tutup P1 dalam ISSUE_REGISTER.md.
-- [ ] Verifikasi matriks akademis dan perbandingan visual akhir.
-- [ ] Uji CI di GitHub sesudah repository tujuan diperbolehkan.
-- [ ] Peroleh persetujuan pemilik untuk push dan deployment.
-- [ ] Uji URL publik, refresh, semua aset, simulator dan konfigurasi pemilik.
+- [x] `npm run verify` lulus (lint, format, 6 tes fondasi, 51 tes unit, typecheck).
+- [x] `npm run build` lulus; `dist` tanpa prototipe referensi.
+- [x] `npm run test:browser` lulus pada subpath `/AutomataLab/` (25 pemeriksaan, termasuk overflow 320–1920).
+- [x] `npm run test:quality`: axe 0 pelanggaran (terang + gelap); Lighthouse dicatat di PERFORMANCE.json.
+- [x] `npm audit`: 0 kerentanan.
+- [x] Hash referensi desain tidak berubah.
+- [x] Dokumentasi diperbarui (README, scope, validasi akademis, hasil tes, validasi visual, keterbatasan, laporan refaktor, self-review, STATUS, DECISIONS).
+- [x] Konfigurasi pemilik kosong dan tampil jujur.
+- [ ] Pemilik meninjau perubahan dan memutuskan commit.
+- [ ] Pemilik menyetujui push ke GitHub dan menjalankan CI.
+- [ ] Pemilik menjalankan workflow deploy manual (`RELEASE_APPROVED`).
+- [ ] Uji URL publik: refresh rute hash, aset, empat lab, worker membership, video/portofolio bila diisi.
 
-Langkah 4 PASS pada build lokal 4 Desember 2026. Rincian pengujian ulang dan batas verifikasi tersedia di [laporan regresi](TEST_RESULTS.md). Gate rilis keseluruhan PARTIAL.
+Status: **RELEASE_READY_LOCAL**. Bukan LIVE_VERIFIED.

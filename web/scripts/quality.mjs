@@ -50,32 +50,45 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } }),
     page = await context.newPage(),
     audit = [];
-  for (const route of [
+  const routes = [
     '',
     'learn',
-    'learn/foundation/1',
-    'lab/tm',
+    'learn/understand',
+    'learn/compare',
+    'learn/derive',
+    'learn/recognize',
+    'lab',
+    'lab/analyzer',
     'lab/derive',
-    'lab/tsp',
-    'practice/csg',
+    'lab/lba',
+    'lab/membership',
+    'practice/derive',
     'map',
     'resources',
     'videos',
     'about',
-  ]) {
-    await page.goto(base + '#/' + route);
-    await page.locator('main').waitFor();
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    audit.push({
-      route,
-      violations: violations.map((v) => ({
-        id: v.id,
-        impact: v.impact,
-        nodes: v.nodes.map((n) => n.target),
-      })),
-    });
+  ];
+  for (const theme of ['light', 'dark']) {
+    await page.goto(base);
+    await page.evaluate((dark) => localStorage.setItem('al-dark', String(dark)), theme === 'dark');
+    await page.reload();
+    for (const route of routes) {
+      await page.goto(base + '#/' + route);
+      await page.locator('main h1').first().waitFor();
+      await page.waitForTimeout(500);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      audit.push({
+        route,
+        theme,
+        violations: violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          nodes: v.nodes.map((n) => n.target),
+        })),
+      });
+    }
   }
   writeFileSync(
     new URL('../../docs/ACCESSIBILITY.json', import.meta.url),
@@ -83,7 +96,7 @@ try {
   );
   console.log(
     'axe',
-    audit.map((v) => [v.route, v.violations.map((i) => i.id)]),
+    audit.map((v) => [v.theme + ' ' + v.route, v.violations.map((i) => i.id)]),
   );
 } finally {
   await browser.close();
