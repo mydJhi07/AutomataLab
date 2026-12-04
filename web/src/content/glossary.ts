@@ -1,0 +1,15 @@
+export const glossary = [
+  ['Alphabet', 'Himpunan simbol.'],
+  ['String', 'Urutan simbol berhingga.'],
+  ['Grammar', 'Sistem aturan yang menghasilkan bahasa.'],
+  ['Production rule', 'Aturan penulisan ulang string.'],
+  ['Terminal', 'Simbol yang muncul pada string akhir.'],
+  ['Nonterminal', 'Simbol yang dapat digunakan dalam derivasi.'],
+  ['LBA', 'Turing machine dengan ruang kerja linear terhadap input.'],
+  ['Decider', 'Mesin yang berhenti untuk setiap input.'],
+  ['Recognizer', 'Mesin yang menerima anggota bahasa; bisa loop untuk nonanggota.'],
+  ['P', 'Masalah keputusan yang dapat diselesaikan dalam waktu polinomial deterministik.'],
+  ['NP', 'Masalah keputusan dengan sertifikat ya yang dapat diverifikasi dalam waktu polinomial.'],
+  ['NP-Hard', 'Setidaknya sesulit semua masalah dalam NP berdasarkan reduksi polinomial.'],
+  ['NP-Complete', 'Masalah dalam NP sekaligus NP-Hard.'],
+] as const;

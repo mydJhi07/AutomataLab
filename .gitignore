@@ -1,0 +1,12 @@
+node_modules/
+dist/
+web/public/prototype.html
+web/public/prototype.sha256
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+.DS_Store
+Thumbs.db

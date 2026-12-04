@@ -1,0 +1,46 @@
+name: Deploy to GitHub Pages
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'After Phase 11 approval, type RELEASE_APPROVED'
+        required: true
+        type: string
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: ${{ inputs.confirmation == 'RELEASE_APPROVED' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run build
+      - name: Refuse prototype release
+        run: test ! -f dist/prototype.html && test ! -f dist/prototype.sha256
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

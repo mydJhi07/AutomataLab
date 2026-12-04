@@ -1,0 +1,67 @@
+{
+  "url": "http://127.0.0.1:55081/AutomataLab/",
+  "version": "158.0.4370.45",
+  "aggregation": "Median performance run of three consecutive mobile simulations",
+  "runs": [
+    {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    }
+  ],
+  "settings": {
+    "formFactor": "mobile",
+    "throttling": "simulate"
+  },
+  "measured": "2026-12-04T03:50:28.377Z",
+  "scores": {
+    "performance": 97,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "findings": [
+    {
+      "id": "max-potential-fid",
+      "title": "Max Potential First Input Delay",
+      "value": "190 ms"
+    },
+    {
+      "id": "unused-javascript",
+      "title": "Reduce unused JavaScript",
+      "value": "Est savings of 31 KiB"
+    },
+    {
+      "id": "bf-cache",
+      "title": "Page prevented back/forward cache restoration",
+      "value": "2 failure reasons"
+    },
+    {
+      "id": "image-delivery-insight",
+      "title": "Improve image delivery",
+      "value": "Est savings of 53 KiB"
+    },
+    {
+      "id": "network-dependency-tree-insight",
+      "title": "Network dependency tree"
+    },
+    {
+      "id": "render-blocking-insight",
+      "title": "Render-blocking requests",
+      "value": "Est savings of 150 ms"
+    }
+  ]
+}

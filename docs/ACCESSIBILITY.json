@@ -1,0 +1,46 @@
+[
+  {
+    "route": "",
+    "violations": []
+  },
+  {
+    "route": "learn",
+    "violations": []
+  },
+  {
+    "route": "learn/foundation/1",
+    "violations": []
+  },
+  {
+    "route": "lab/tm",
+    "violations": []
+  },
+  {
+    "route": "lab/derive",
+    "violations": []
+  },
+  {
+    "route": "lab/tsp",
+    "violations": []
+  },
+  {
+    "route": "practice/csg",
+    "violations": []
+  },
+  {
+    "route": "map",
+    "violations": []
+  },
+  {
+    "route": "resources",
+    "violations": []
+  },
+  {
+    "route": "videos",
+    "violations": []
+  },
+  {
+    "route": "about",
+    "violations": []
+  }
+]
