@@ -10,10 +10,10 @@ export interface SiteConfig {
 // with placeholder URLs, names or timestamps.
 export const site: SiteConfig = {
   lecture: {
-    youtubeUrl: '',
-    presenter: '',
+    youtubeUrl: 'https://youtu.be/Gafo7Bn32xQ',
+    presenter: 'Muhammad Yudha Damanhuri',
     chapters: { understand: null, compare: null, derive: null, recognize: null },
   },
-  developerProfile: { name: '', portfolioUrl: '' },
+  developerProfile: { name: 'Muhammad Yudha Damanhuri', portfolioUrl: 'https://yudha-portfolio-yeurekaa.vercel.app/' },
   repositoryUrl: '',
 };
