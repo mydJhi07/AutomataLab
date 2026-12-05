@@ -1,4 +1,3 @@
-
 import type { ChapterId } from '../content/types';
 
 export interface SiteConfig {
