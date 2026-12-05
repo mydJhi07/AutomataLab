@@ -14,6 +14,7 @@ export const site: SiteConfig = {
     presenter: 'Muhammad Yudha Damanhuri',
     chapters: { understand: null, compare: null, derive: null, recognize: null },
   },
-  developerProfile: { name: 'Muhammad Yudha Damanhuri', portfolioUrl: 'https://yudha-portfolio-yeurekaa.vercel.app/' },
-  repositoryUrl: '',
-};
+    developerProfile: {
+    name: 'Muhammad Yudha Damanhuri',
+    portfolioUrl: 'https://yudha-portfolio-yeurekaa.vercel.app/',
+  },
