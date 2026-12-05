@@ -77,10 +77,37 @@ try {
   await page.getByRole('heading', { name: 'Materi ini telah dipensiunkan.' }).waitFor();
   await page.goto(origin + '#/lab/halting');
   await page.getByRole('heading', { name: 'Materi ini telah dipensiunkan.' }).waitFor();
+
   await page.goto(origin + '#/videos');
-  await page.getByText('Video kuliah belum tersedia.', { exact: false }).waitFor();
+
+  const loadVideo = page.getByRole('button', { name: 'Muat video' });
+  await loadVideo.waitFor();
+
+  const watchLink = page.getByRole('link', { name: 'Tonton di YouTube' });
+  assert.equal(await watchLink.getAttribute('href'), 'https://www.youtube.com/watch?v=Gafo7Bn32xQ');
+
   assert.equal(await page.locator('iframe').count(), 0);
-  console.log('PASS navigation, legacy redirect, retired-module notice, empty video state');
+
+  await page.route(/^https:\/\/www\.youtube-nocookie\.com\/embed\//, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<html><body>Video test</body></html>',
+    }),
+  );
+
+  await loadVideo.click();
+
+  const frame = page.locator('iframe.video-frame');
+  await frame.waitFor();
+
+  assert.equal(
+    await frame.getAttribute('src'),
+    'https://www.youtube-nocookie.com/embed/Gafo7Bn32xQ?start=0',
+  );
+
+  console.log('PASS navigation, legacy redirects, and YouTube video integration');
+
   // Search (keyboard) finds CSG content and nothing from removed modules.
   await page.goto(origin);
   await page.getByRole('button', { name: 'Cari materi' }).click();
